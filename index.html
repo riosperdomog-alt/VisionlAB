@@ -1,0 +1,1121 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VisionLab</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: amable, clara, de app de salud para estudiantes
+   IDEA: una consulta de optometría de bolsillo con laboratorio de óptica
+   PICTURE: el iris como emblema; cada test o simulador es la pieza interactiva en sí
+   COLOUR and TYPE: azul iris profundo dominante, blanco, acento ámbar; Figtree
+   LAYOUT: una columna móvil, barra inferior de pestañas, pantallas de test a pantalla completa */
+:root{color-scheme:light dark;
+--bg:light-dark(#eef2f7,#0c1422);--card:light-dark(#ffffff,#16213a);--ink:light-dark(#10203a,#e8eef8);--mute:light-dark(#566781,#9fb0c9);
+--pri:light-dark(#1d4ed8,#7aa2ff);--pri2:light-dark(#e4ecff,#1d2c52);--acc:#f5a524;--line:light-dark(#dbe3ee,#253252);
+--g:light-dark(#178a4c,#4cd38a);--y:light-dark(#a86e00,#f5c451);--r:light-dark(#c43333,#ff7b7b);
+--gb:light-dark(#e2f5ea,#123628);--yb:light-dark(#fff3d6,#3a2f10);--rb:light-dark(#fde5e5,#3d1818)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Figtree,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;overflow-x:clip}
+#app{max-width:560px;margin:0 auto;min-height:100vh;padding-bottom:92px}
+header{position:sticky;top:0;z-index:5;background:var(--bg);display:flex;align-items:center;gap:10px;padding:12px 16px}
+header h1{flex:1;font-size:20px;margin:0;font-weight:800;letter-spacing:-.01em}
+.ib{width:44px;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--ink);font-size:20px;cursor:pointer;display:grid;place-items:center}
+main{padding:0 16px}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);z-index:6;padding-bottom:env(safe-area-inset-bottom)}
+nav .in{display:flex;max-width:560px;margin:0 auto}
+nav button{flex:1;border:none;background:none;padding:9px 0 11px;font:600 12px Figtree,sans-serif;color:var(--mute);display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer}
+nav button svg{width:24px;height:24px}
+nav button.on{color:var(--pri)}
+.card{background:var(--card);border-radius:20px;padding:18px;margin:0 0 12px;border:1px solid var(--line)}
+.hero{background:radial-gradient(circle at 85% 30%,#3b82f6 0,#1d4ed8 30%,#0f2a63 75%);color:#fff;border:none;display:grid;grid-template-columns:1fr 120px;gap:12px;align-items:center;padding:22px}
+.hero h2{font-size:28px;line-height:1.08;margin:0 0 8px;text-wrap:balance}
+.hero p{margin:0;opacity:.9;font-size:15px}
+.btn{display:block;width:100%;border:none;border-radius:16px;padding:15px;font:700 16px Figtree,sans-serif;background:var(--pri);color:#fff;margin-top:10px;cursor:pointer;min-height:50px}
+.btn.ghost{background:var(--pri2);color:var(--pri)}
+.btn.warn{background:var(--acc);color:#1b1300}
+.btn:disabled{opacity:.45}
+.btn:focus-visible,.ib:focus-visible,nav button:focus-visible,.opt:focus-visible,.key:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.row .btn{flex:1;min-width:130px}
+.item{display:flex;gap:14px;align-items:center;cursor:pointer}
+.ico{width:50px;height:50px;border-radius:16px;background:var(--pri2);color:var(--pri);display:grid;place-items:center;font-weight:800;font-size:21px;flex:none}
+.ico svg{width:28px;height:28px}
+.item h3{margin:0 0 2px;font-size:17px}.item p{margin:0;color:var(--mute);font-size:14px}
+.item .grow{flex:1}
+.new{display:inline-block;background:var(--acc);color:#1b1300;font-size:11px;font-weight:800;border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.sem{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:700;padding:4px 10px;border-radius:99px;white-space:nowrap}
+.sem::before{content:"";width:9px;height:9px;border-radius:50%;background:currentColor}
+.sem.g{background:var(--gb);color:var(--g)}.sem.y{background:var(--yb);color:var(--y)}.sem.r{background:var(--rb);color:var(--r)}
+h2{font-size:22px;margin:0 0 8px;line-height:1.15}
+h3{font-size:18px;margin:0 0 6px}
+p{margin:0 0 10px}
+.mute{color:var(--mute)}
+.small{font-size:14px}
+.disc{font-size:13px;color:var(--mute);text-align:center;margin:16px 8px}
+.warnbox{background:var(--yb);border-color:transparent}
+.stage{background:#fff;color:#000;border-radius:20px;min-height:250px;display:grid;place-items:center;position:relative;touch-action:none;border:1px solid var(--line);transition:background .2s;overflow:hidden}
+.stage.ok{background:#e3f7ea}.stage.no{background:#fde6e6}
+.stage .tag{position:absolute;top:10px;left:14px;font-size:13px;color:#566781;font-weight:600}
+.arrows{display:grid;grid-template-columns:repeat(3,64px);grid-template-rows:repeat(3,64px);gap:6px;justify-content:center;margin:14px 0 4px}
+.arrows button,.opt{border:none;border-radius:16px;background:var(--pri2);color:var(--pri);font:800 24px Figtree,sans-serif;cursor:pointer}
+.calc{font-size:13px;color:var(--mute);text-align:center;margin-top:10px}
+.opts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:12px}
+.opt{height:58px;font-size:22px}
+.kb{margin-top:12px;display:grid;gap:6px}
+.kr{display:flex;gap:5px;justify-content:center}
+.key{flex:1;max-width:44px;height:50px;border:none;border-radius:10px;background:var(--pri2);color:var(--ink);font:700 18px Figtree,sans-serif;cursor:pointer;padding:0}
+.key.wide{max-width:none;flex:2;font-size:15px}
+.key.ok{background:var(--pri);color:#fff}
+.key:active{transform:scale(.94)}
+.slots{display:flex;justify-content:center;gap:10px;margin-top:14px}
+.slot{width:52px;height:58px;border-radius:14px;border:2px solid var(--line);background:var(--card);display:grid;place-items:center;font:800 26px Figtree,sans-serif;position:relative}
+.slot.cur{border-color:var(--pri)}
+.slot.good{border-color:var(--g);background:var(--gb);color:var(--g)}
+.slot.bad{border-color:var(--r);background:var(--rb);color:var(--r)}
+.slot small{position:absolute;bottom:-20px;font-size:12px;color:var(--mute)}
+label.f{display:block;font-weight:600;margin:12px 0 6px}
+input[type=number],select{width:100%;font:16px Figtree,sans-serif;padding:13px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+input[type=range]{width:100%;height:36px;accent-color:var(--pri)}
+.big{font-size:44px;font-weight:800;line-height:1;letter-spacing:-.02em}
+.res{text-align:center}
+.res .big{margin:10px 0}
+.kv{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:15px}
+.kv:last-child{border:none}.kv b{white-space:nowrap}
+.bar{height:12px;border-radius:99px;background:var(--line);position:relative;margin:8px 0 4px;overflow:hidden}
+.bar i{position:absolute;inset:0 auto 0 0;background:var(--pri);border-radius:99px}
+.formula{font-family:ui-monospace,Menlo,Consolas,monospace;background:var(--pri2);color:var(--ink);padding:10px 12px;border-radius:12px;font-size:14px;overflow-x:auto;margin:8px 0 10px}
+.tbig{font-size:52px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums;letter-spacing:-.02em;margin:6px 0}
+.seg{display:flex;background:var(--pri2);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;border:none;background:none;border-radius:10px;padding:10px 4px;font:700 14px Figtree,sans-serif;color:var(--pri);cursor:pointer;min-height:42px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 -2px 4px;scrollbar-width:thin}
+.chips button{flex:none;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:9px 14px;font:700 14px Figtree,sans-serif;cursor:pointer;min-height:42px}
+.chips button.on{background:var(--pri);border-color:var(--pri);color:#fff}
+.hist{font-size:14px}
+.hist .kv span{color:var(--mute)}
+.ov{position:fixed;inset:0;z-index:50;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center}
+.ov.dark{background:#060b16;color:#dfe8ff}
+.ov.blue{background:radial-gradient(circle at 50% 35%,#2b5bd7,#0f2a63 70%);color:#fff}
+.ov.field{background:#161616;padding:0;display:block}
+.ov .gt{font-size:30px;font-weight:800;line-height:1.1;margin:18px 0 8px;text-wrap:balance;max-width:420px}
+.ov .gs{font-size:17px;opacity:.85;max-width:380px;min-height:52px}
+.ov .art{width:130px;height:130px}
+.ring{position:relative;width:120px;height:120px;margin:18px auto 6px}
+.ring svg{width:120px;height:120px;transform:rotate(-90deg)}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-size:30px;font-weight:800}
+.ov .btn{max-width:320px}
+.ov .prog{font-size:14px;opacity:.7;margin-top:6px}
+.breath{width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#4f7dff,#1d3d99);transition:transform 4s ease-in-out;transform:scale(.55);margin:20px auto}
+.tarea{position:relative;width:min(92vw,520px);height:min(62vh,520px);border-radius:24px;background:#0f1b33}
+.dot{position:absolute;left:50%;top:50%;width:34px;height:34px;margin:-17px 0 0 -17px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe29a,#f5a524 60%,#c77b00);box-shadow:0 0 22px #f5a52499}
+.fx{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);color:#f5a524;font:800 34px/1 Figtree,sans-serif;pointer-events:none}
+.stim{position:absolute;width:8px;height:8px;margin:-4px 0 0 -4px;border-radius:50%;background:#8f8f8f;pointer-events:none}
+.fmsg{position:absolute;left:0;right:0;top:calc(50% + 40px);color:#bbb;font-size:16px;padding:0 24px;pointer-events:none}
+.fq{position:absolute;top:calc(14px + env(safe-area-inset-top));right:14px;border:none;background:#2a2a2a;color:#ddd;border-radius:12px;padding:10px 14px;font:700 14px Figtree,sans-serif}
+.fprog{position:absolute;bottom:calc(16px + env(safe-area-inset-bottom));left:0;right:0;color:#666;font-size:13px;pointer-events:none}
+.eyefig svg,.simwrap svg{width:100%;height:auto;display:block;border-radius:14px}
+.simwrap{touch-action:none}
+.chip{display:inline-block;background:var(--pri2);color:var(--pri);border-radius:99px;padding:3px 10px;font-size:13px;font-weight:700}
+.toggle{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.toggle input{width:24px;height:24px;accent-color:var(--pri)}
+.lensv{font-size:40px;font-weight:800;text-align:center;font-variant-numeric:tabular-nums}
+.pt{display:flex;gap:12px;align-items:center}
+.ava{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:22px;color:#fff;flex:none}
+.vw{background:#fff;border-radius:16px;overflow:hidden;border:1px solid var(--line)}
+.vw svg{display:block;width:100%;height:auto}
+.reto{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--line)}
+.reto:last-child{border:none}
+.reto .ck{width:26px;height:26px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-weight:800;font-size:14px}
+.reto.done .ck{background:var(--g);border-color:var(--g);color:#fff}
+.fbk{border-radius:14px;padding:12px 14px;margin-top:10px;font-size:15px}
+.fbk.good{background:var(--gb)}.fbk.bad{background:var(--rb)}
+.fsec{scroll-margin-top:76px}
+.kick{font-size:13px;font-weight:800;color:var(--y);margin:0 0 6px}
+.hero .kick{color:#ffd68a}
+.fsec h2{font-size:24px;text-wrap:balance}
+.pict{display:flex;gap:6px;justify-content:center;margin:4px 0 8px}
+.pp{width:24px;height:40px;fill:var(--line)}
+.pp.on{fill:var(--pri)}
+.stat{font-size:40px;font-weight:800;text-align:center;color:var(--pri);margin:4px 0;line-height:1.1}
+.hbar{display:grid;grid-template-columns:110px minmax(0,1fr) 54px;gap:10px;align-items:center;margin-top:10px;font-size:14px}
+.hbar b{text-align:right;white-space:nowrap}
+.hb{position:relative;height:20px;border-radius:99px;background:var(--pri2);overflow:hidden}
+.hb i{position:absolute;inset:0 auto 0 0;background:var(--pri);border-radius:99px}
+.hb i.rng{background:repeating-linear-gradient(45deg,var(--acc) 0 4px,transparent 4px 8px);border-radius:0;opacity:.7}
+.qcard{background:var(--acc);border:none;color:#1b1300}
+.qcard .kick{color:#1b1300}
+.qcard h2{font-size:22px;line-height:1.25}
+.qcard .chips button{background:#1b1300;color:#ffe4ad;border-color:#1b1300}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.grid2 .card{margin:0;padding:14px}
+.grid2 h3{font-size:16px;margin:4px 0 2px}
+.spec{height:28px;border-radius:8px;margin-top:12px;background:linear-gradient(90deg,#6A00C8,#2B3BFF 16%,#00B8F0 30%,#2FCF3A 43%,#E6DA00 55%,#FF8A00 68%,#E00000 86%,#6E0000)}
+.step{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);font-size:15px}
+.num{width:28px;height:28px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-weight:800;font-size:14px;flex:none}
+.tg{font-size:12px;font-weight:800;border-radius:99px;padding:3px 9px;background:var(--pri2);color:var(--pri);white-space:nowrap}
+.tg.w{background:var(--yb);color:var(--y)}
+.keyline{margin:14px 0 0;font-size:17px;font-weight:600}
+.arow{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.arow:last-child{border:none}
+@media (prefers-reduced-motion:reduce){.breath{transition:none}.stage{transition:none}}
+@media (max-width:420px){.hero{grid-template-columns:1fr 84px}.hero h2{font-size:24px}.arrows{grid-template-columns:repeat(3,58px);grid-template-rows:repeat(3,58px)}.key{height:46px;font-size:16px}}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <button class="ib" id="back" aria-label="Volver">‹</button>
+    <h1 id="title">VisionLab</h1>
+    <button class="ib" id="gear" aria-label="Ajustes"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </header>
+  <main id="view"></main>
+</div>
+<nav><div class="in">
+  <button data-t="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Inicio</button>
+  <button data-t="revisar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>Revisar</button>
+  <button data-t="simular"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="14" r="4"/><circle cx="17.5" cy="14" r="4"/><path d="M10.5 14h3M2.5 14 4 8M21.5 14 20 8"/></svg>Simular</button>
+  <button data-t="descansar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12c2 3 5 4.5 9 4.5s7-1.5 9-4.5"/><path d="M6 15.5l-1.5 2M10 16.5l-.5 2.5M14 16.5l.5 2.5M18 15.5l1.5 2"/></svg>Descansar</button>
+  <button data-t="fisica"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1.6" fill="currentColor"/><ellipse cx="12" cy="12" rx="10" ry="4"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(60 12 12)"/><ellipse cx="12" cy="12" rx="10" ry="4" transform="rotate(120 12 12)"/></svg>Física</button>
+</div></nav>
+
+<script>
+{
+/* ---------- almacenamiento ---------- */
+const mem={};
+const store={
+  get(k,d){try{const v=localStorage.getItem('ojopilas_'+k);return v!=null?JSON.parse(v):(k in mem?mem[k]:d)}catch(e){return k in mem?mem[k]:d}},
+  set(k,v){mem[k]=v;try{localStorage.setItem('ojopilas_'+k,JSON.stringify(v))}catch(e){}}
+};
+const S={pxmm:store.get('pxmm',null),dist:store.get('dist',40),voice:store.get('voice',true)};
+let H=store.get('hist',[]);
+const pxmm=()=>S.pxmm||5.5;
+function saveRec(r){r.d=Date.now();H.unshift(r);H=H.slice(0,150);store.set('hist',H)}
+const lastRec=t=>H.find(r=>r.t===t);
+const fmtD=ms=>new Date(ms).toLocaleString('es-CO',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+const SEM={g:'Todo bien',y:'Para revisar',r:'Ve al optómetra'};
+const sem=l=>`<span class="sem ${l}">${SEM[l]}</span>`;
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const deg=r=>r*180/Math.PI;
+const fmtD2=v=>(v>0?'+':v<0?'−':'')+Math.abs(v).toFixed(2)+' D';
+
+/* ---------- sonido, voz, vibración ---------- */
+let actx=null;
+function beep(f=880,ms=180,n=1){try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();for(let i=0;i<n;i++){const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=f;o.connect(g);g.connect(actx.destination);const t=actx.currentTime+i*(ms/1000+.12);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.25,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+ms/1000);o.start(t);o.stop(t+ms/1000+.05)}}catch(e){}}
+function say(t){if(!S.voice||!('speechSynthesis' in window))return;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);u.lang='es-ES';u.rate=.95;speechSynthesis.speak(u)}catch(e){}}
+function vib(p){try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}}
+
+/* ---------- navegación ---------- */
+const view=document.getElementById('view'),titleEl=document.getElementById('title'),backBtn=document.getElementById('back');
+const $=s=>view.querySelector(s),$$=s=>[...view.querySelectorAll(s)];
+const ROOTS=['home','revisar','simular','descansar','fisica'];
+const R={};let stack=[];let cl=[];
+const onLeave=f=>cl.push(f);
+function runCleanup(){cl.forEach(f=>{try{f()}catch(e){}});cl=[];try{speechSynthesis.cancel()}catch(e){}}
+function show(title,html,after){titleEl.textContent=title;view.innerHTML=html;backBtn.style.visibility=stack.length>1?'visible':'hidden';window.scrollTo(0,0);bindGo();if(after)after()}
+function go(n,a,push=true){runCleanup();if(push)stack.push([n,a]);const root=stack[0]?stack[0][0]:n;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.t===root));R[n](a)}
+function back(){if(stack.length>1){stack.pop();const[n,a]=stack[stack.length-1];go(n,a,false)}}
+function tab(n){stack=[];go(n)}
+function bindGo(){$$('[data-go]').forEach(e=>{e.onclick=()=>{const g=e.dataset.go;ROOTS.includes(g)?tab(g):go(g)}})}
+backBtn.onclick=back;
+document.getElementById('gear').onclick=()=>go('ajustes');
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>tab(b.dataset.t));
+
+/* ---------- overlay ---------- */
+let curOv=null;
+function overlay(html,cls=''){closeOv();const o=document.createElement('div');o.className='ov '+cls;o.innerHTML=html;document.body.appendChild(o);curOv=o;return o}
+function closeOv(){if(curOv){curOv.remove();curOv=null}}
+
+/* ---------- iconos ---------- */
+const IRIS=`<svg viewBox="0 0 120 120" aria-hidden="true"><defs><radialGradient id="ir" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#0b1530"/><stop offset=".32" stop-color="#0b1530"/><stop offset=".36" stop-color="#f5a524"/><stop offset=".6" stop-color="#3b82f6"/><stop offset="1" stop-color="#1e3a8a"/></radialGradient></defs><path d="M4 60C22 28 42 18 60 18s38 10 56 42c-18 32-38 42-56 42S22 92 4 60z" fill="#fff"/><circle cx="60" cy="60" r="33" fill="url(#ir)"/><g stroke="#93c5fd" stroke-width="1.2" opacity=".55">${Array.from({length:18},(_,i)=>{const a=i*20*Math.PI/180;return `<line x1="${60+13*Math.cos(a)}" y1="${60+13*Math.sin(a)}" x2="${60+31*Math.cos(a)}" y2="${60+31*Math.sin(a)}"/>`}).join('')}</g><circle cx="49" cy="49" r="7" fill="#fff" opacity=".85"/></svg>`;
+const ICO={
+ agudeza:`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 4h14v3H8v3.5h9v3H8V17h11v3H5z"/></svg>`,
+ proximo:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M6 8l-3 4 3 4M18 8l3 4-3 4"/></svg>`,
+ astig:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v20M2 12h20M5 5l14 14M19 5L5 19"/></svg>`,
+ color:`<svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="4" fill="#e0603f"/><circle cx="16" cy="9" r="4" fill="#7fa64a"/><circle cx="12" cy="16" r="4" fill="#3b82f6"/></svg>`,
+ contraste:`<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor"/></svg>`,
+ campo:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9" stroke-dasharray="3 3"/><circle cx="12" cy="12" r="4.5"/><path d="M12 10.5v3M10.5 12h3"/></svg>`,
+ ciego:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h3M5.5 10.5v3"/><circle cx="18" cy="12" r="3" fill="currentColor"/><path d="M9 12h5" stroke-dasharray="1.5 2"/></svg>`,
+ sim:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="6.5" cy="14" r="4"/><circle cx="17.5" cy="14" r="4"/><path d="M10.5 14h3M2.5 14 4 8M21.5 14 20 8"/></svg>`,
+ opto:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M6 3v6a5 5 0 0 0 10 0V3"/><path d="M11 14v2a4 4 0 0 0 8 0v-3"/><circle cx="19" cy="11" r="2"/></svg>`,
+ lab:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 12h20"/><ellipse cx="12" cy="12" rx="2.2" ry="8"/><path d="M4 7l8 0 8 8M4 7"/></svg>`,
+ timer:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/></svg>`,
+ cerca:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="5" cy="12" r="2"/><path d="M9 12h12M17 8l4 4-4 4"/></svg>`,
+ parpadeo:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10c2 3.5 5.2 5 9 5s7-1.5 9-5"/><path d="M6 14l-1.5 2M12 15.5V18M18 14l1.5 2"/></svg>`,
+ seguir:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12c0-4 3-6 4-6s4 12 8 12 4-2 4-6-3-6-4-6-4 12-8 12-4-2-4-6z"/></svg>`,
+ palming:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 21V11a2 2 0 0 1 4 0V8a2 2 0 0 1 4 0v1a2 2 0 0 1 4 0v6a6 6 0 0 1-6 6z"/></svg>`,
+ rutina:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.5 6 .8-4.4 4.2 1 6-5.2-2.9-5.3 2.9 1.1-6L3.4 9.3l6-.8z"/></svg>`,
+ res:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>`
+};
+
+const TESTS=[
+ {id:'agudeza',name:'Juego de la E',sub:'Agudeza visual: ¿qué tan pequeño alcanzas a ver?'},
+ {id:'proximo',name:'Punto próximo',sub:'¿Qué tan cerca alcanzas a ver nítido?'},
+ {id:'astig',name:'Reloj del astigmatismo',sub:'¿Ves algunas líneas más oscuras que otras?'},
+ {id:'color',name:'Detective de colores',sub:'10 láminas, cada vez más difíciles. Rojo-verde y azul-amarillo',nw:1},
+ {id:'contraste',name:'Letras fantasma',sub:'Escribe las letras que casi no se ven. 14 niveles',nw:1},
+ {id:'campo',name:'Campo visual',sub:'Destellos de reojo: así se detecta el glaucoma',nw:1},
+ {id:'ciego',name:'Encuentra tu punto ciego',sub:'Haz desaparecer un círculo y mide su ángulo',nw:1}
+];
+
+/* ---------- 20-20-20 global ---------- */
+const T={end:null,mins:store.get('tmins',20)};
+function todayKey(){const d=new Date();return d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate()}
+function breaksToday(){const b=store.get('breaks',{k:'',n:0});return b.k===todayKey()?b.n:0}
+function addBreak(){store.set('breaks',{k:todayKey(),n:breaksToday()+1})}
+function mmss(ms){ms=Math.max(0,ms);const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function tStatus(){return T.end?'Próxima pausa en '+mmss(T.end-Date.now()):'Recordatorio apagado'}
+function startTimer(){T.end=Date.now()+T.mins*60000;try{if('Notification' in window&&Notification.permission==='default')Notification.requestPermission().catch(()=>{})}catch(e){}beep(660,120);}
+function stopTimer(){T.end=null}
+function fireBreak(){
+  T.end=null;beep(880,200,3);vib([300,150,300]);
+  try{if('Notification' in window&&Notification.permission==='granted')new Notification('VisionLab: pausa 20-20-20',{body:'Mira algo a 6 metros durante 20 segundos'})}catch(e){}
+  say('Pausa veinte veinte veinte. Mira algo lejano, a unos seis metros, durante veinte segundos.');
+  const o=overlay(`<svg class="art" viewBox="0 0 120 120">${mountain()}</svg><div class="gt">Mira algo a 6 metros</div><div class="gs">Una ventana, un árbol, el fondo del salón. Deja que tus ojos se relajen.</div><div class="ring">${ringSvg()}<span id="bc">20</span></div><button class="btn ghost" id="bskip">Saltar</button>`,'blue');
+  const end=Date.now()+20000;
+  const iv=setInterval(()=>{const left=end-Date.now();const el=o.querySelector('#bc');if(el)el.textContent=Math.max(0,Math.ceil(left/1000));setRing(o,1-left/20000);if(left<=0){clearInterval(iv);addBreak();beep(1046,160,2);say('Listo. Puedes volver a la pantalla.');closeOv();startTimer();refreshTimerUI()}},200);
+  o.querySelector('#bskip').onclick=()=>{clearInterval(iv);closeOv();startTimer();refreshTimerUI()};
+}
+function refreshTimerUI(){const a=document.getElementById('tstat');if(a)a.textContent=tStatus();const b=document.getElementById('tbig');if(b)b.textContent=T.end?mmss(T.end-Date.now()):mmss(T.mins*60000);const c=document.getElementById('tbtn');if(c){c.textContent=T.end?'Detener recordatorio':'Iniciar recordatorio';c.className='btn'+(T.end?' ghost':'')}const d=document.getElementById('tcount');if(d)d.textContent=breaksToday()}
+setInterval(()=>{if(T.end&&Date.now()>=T.end)fireBreak();refreshTimerUI()},1000);
+
+function ringSvg(){return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="52" fill="none" stroke="currentColor" stroke-opacity=".18" stroke-width="10"/><circle class="rc" cx="60" cy="60" r="52" fill="none" stroke="#f5a524" stroke-width="10" stroke-linecap="round" stroke-dasharray="326.7" stroke-dashoffset="326.7"/></svg>`}
+function setRing(root,f){const c=root.querySelector('.rc');if(c)c.setAttribute('stroke-dashoffset',326.7*(1-Math.min(1,Math.max(0,f))))}
+function mountain(){return `<circle cx="88" cy="34" r="12" fill="#f5a524"/><path d="M6 100l34-48 18 24 14-16 42 40z" fill="#9cc3ff"/><path d="M40 52l8 11-8 4-7-5z" fill="#fff"/>`}
+
+/* ================= PANTALLAS PRINCIPALES ================= */
+R.home=()=>show('VisionLab',`
+<div class="card hero"><div><h2>Revisa, simula y descansa tu vista</h2><p>Juegos para saber más o menos cómo ves, simuladores de enfermedades visuales y ejercicios para relajar los ojos.</p></div><div>${IRIS}</div></div>
+${!S.pxmm?`<div class="card warnbox item" data-go="ajustes"><div class="ico">↔</div><div class="grow"><h3>Primero: calibra tu pantalla</h3><p>30 segundos con una tarjeta. Hace que los tests midan bien.</p></div></div>`:''}
+<div class="card item" data-go="revisar"><div class="ico">${ICO.agudeza}</div><div class="grow"><h3>Revisa tu vista</h3><p>7 pruebas: agudeza, enfoque, astigmatismo, colores, contraste, campo visual y punto ciego</p></div></div>
+<div class="card item" data-go="simular"><div class="ico">${ICO.sim}</div><div class="grow"><h3>Simula y aprende <span class="new">Nuevo</span></h3><p>Ponte en los ojos de alguien con cataratas o glaucoma, sé optómetra por un día y juega con lentes</p></div></div>
+<div class="card item" data-go="descansar"><div class="ico">${ICO.parpadeo}</div><div class="grow"><h3>Descansa tu vista</h3><p>Regla 20-20-20 y ejercicios guiados con voz</p></div></div>
+<div class="card"><div class="row" style="justify-content:space-between"><div><h3 style="margin:0">Recordatorio 20-20-20</h3><div class="mute small" id="tstat">${tStatus()}</div></div><span class="chip"><span id="tcount">${breaksToday()}</span> pausas hoy</span></div><button class="btn${T.end?' ghost':''}" id="tbtn">${T.end?'Detener recordatorio':'Iniciar recordatorio'}</button></div>
+<div class="card item" data-go="resultados"><div class="ico">${ICO.res}</div><div class="grow"><h3>Mis resultados</h3><p>Historial de tus pruebas</p></div></div>
+<p class="disc">VisionLab es un proyecto educativo de física para ciencias de la salud. Los resultados son orientativos y <b>no reemplazan</b> un examen con optómetra u oftalmólogo.</p>`,()=>{$('#tbtn').onclick=()=>{T.end?stopTimer():startTimer();refreshTimerUI()}});
+
+R.revisar=()=>show('Revisa tu vista',`
+<p class="mute">Hazlos con buena luz, el brillo de la pantalla alto y, si usas gafas, con las gafas puestas.</p>
+${TESTS.map(t=>{const l=lastRec(t.id);return `<div class="card item" data-go="${t.id}"><div class="ico">${ICO[t.id]}</div><div class="grow"><h3>${t.name}${t.nw?'<span class="new">Nuevo</span>':''}</h3><p>${t.sub}</p>${l?`<div style="margin-top:6px">${sem(l.lvl)}</div>`:''}</div></div>`}).join('')}
+<div class="card item" data-go="resultados"><div class="ico">${ICO.res}</div><div class="grow"><h3>Mis resultados</h3><p>Todo tu historial</p></div></div>
+${!S.pxmm?`<div class="card warnbox item" data-go="ajustes"><div class="ico">↔</div><div class="grow"><h3>Tu pantalla no está calibrada</h3><p>Varias pruebas necesitan saber cuántos píxeles hay en un milímetro.</p></div></div>`:''}`);
+
+R.simular=()=>show('Simula y aprende',`
+<p class="mute">Para entender cómo vemos, y qué pasa cuando algo falla.</p>
+<div class="card item" data-go="sim"><div class="ico">${ICO.sim}</div><div class="grow"><h3>Ponte en sus ojos</h3><p>Mira el mundo con miopía, astigmatismo, cataratas, glaucoma, retinopatía o daltonismo. ¿Las gafas lo arreglan?</p></div></div>
+<div class="card item" data-go="opto"><div class="ico">${ICO.opto}</div><div class="grow"><h3>Optómetra por un día</h3><p>Atiende 5 pacientes: escoge el lente correcto y ajusta las dioptrías hasta que vean nítido</p></div></div>`);
+
+R.descansar=()=>show('Descansa tu vista',`
+<div class="card"><div class="row" style="justify-content:space-between"><h3 style="margin:0">Regla 20-20-20</h3><span class="chip"><span id="tcount">${breaksToday()}</span> pausas hoy</span></div>
+<p class="mute small" style="margin-top:6px">Cada 20 minutos de pantalla, mira algo a 20 pies (6 m) durante 20 segundos. Deja la app abierta y te avisamos con sonido y vibración.</p>
+<div class="tbig" id="tbig">${T.end?mmss(T.end-Date.now()):mmss(T.mins*60000)}</div>
+<div class="seg" id="tseg"><button data-m="20" class="${T.mins==20?'on':''}">Cada 20 min</button><button data-m="1" class="${T.mins==1?'on':''}">Demo: 1 min</button></div>
+<button class="btn${T.end?' ghost':''}" id="tbtn">${T.end?'Detener recordatorio':'Iniciar recordatorio'}</button>
+<button class="btn ghost" id="tnow">Hacer una pausa ahora</button></div>
+<h3 style="margin:18px 4px 10px">Ejercicios guiados</h3>
+${[['rutina','Pausa completa','Los 3 ejercicios seguidos · 4 min'],['cerca','Cerca y lejos','Relaja el músculo que enfoca · 2 min'],['parpadeo','Parpadeo consciente','Hidrata el ojo seco · 1 min'],['seguir','Sigue el punto','Mueve los ojos, no la cabeza · 1 min'],['palming','Palming','Ojos tapados y respiración · 1.5 min']].map(([id,n,s])=>`<div class="card item" data-ex="${id}"><div class="ico">${ICO[id]}</div><div class="grow"><h3>${n}</h3><p>${s}</p></div></div>`).join('')}
+<div class="card"><h3>Tips para tus ojos en pantalla</h3>
+<div class="kv"><span>Distancia a la pantalla</span><b>50–70 cm</b></div>
+<div class="kv"><span>Brillo de la pantalla</span><b>Igual que el cuarto</b></div>
+<div class="kv"><span>Tamaño de letra</span><b>Que leas sin esfuerzo</b></div>
+<div class="kv"><span>Pantalla del computador</span><b>Un poco bajo los ojos</b></div>
+<div class="kv"><span>Ojos secos o ardor seguido</span><b>Consulta</b></div></div>
+<label class="toggle card"><span><b>Guía por voz</b><br><span class="mute small">Te dice qué hacer, útil con los ojos cerrados</span></span><input type="checkbox" id="voice" ${S.voice?'checked':''}></label>`,()=>{
+  $('#tbtn').onclick=()=>{T.end?stopTimer():startTimer();refreshTimerUI()};
+  $('#tnow').onclick=fireBreak;
+  $$('#tseg button').forEach(b=>b.onclick=()=>{T.mins=+b.dataset.m;store.set('tmins',T.mins);$$('#tseg button').forEach(x=>x.classList.toggle('on',x===b));if(T.end)startTimer();refreshTimerUI()});
+  $('#voice').onchange=e=>{S.voice=e.target.checked;store.set('voice',S.voice)};
+  $$('[data-ex]').forEach(e=>e.onclick=()=>EX[e.dataset.ex]());
+});
+
+R.resultados=()=>{
+  show('Mis resultados',`
+  <div class="card"><h3>Último resultado de cada prueba</h3>
+  ${TESTS.map(t=>{const l=lastRec(t.id);return `<div class="kv" style="align-items:center"><span>${t.name}${l?`<br><span class="mute small">${l.txt}</span>`:''}</span>${l?sem(l.lvl):'<span class="mute small">Sin hacer</span>'}</div>`}).join('')}</div>
+  <div class="card"><h3>Pausas 20-20-20 hoy</h3><div class="big">${breaksToday()}</div></div>
+  <div class="card hist"><h3>Historial</h3>${H.length?H.slice(0,40).map(r=>`<div class="kv"><span>${(TESTS.find(t=>t.id===r.t)||{}).name||r.t}<br>${fmtD(r.d)}</span><b>${r.txt}</b></div>`).join(''):'<p class="mute">Aún no hay resultados. Ve a Revisar y haz tu primera prueba.</p>'}</div>
+  ${H.length?`<button class="btn ghost" id="clr">Borrar historial</button>`:''}
+  <p class="disc">Los resultados se guardan solo en este celular.</p>`,()=>{const c=$('#clr');if(c)c.onclick=()=>{if(c.dataset.s){H=[];store.set('hist',H);go('resultados',null,false)}else{c.dataset.s=1;c.textContent='Toca otra vez para confirmar'}}});
+};
+
+R.ajustes=()=>{
+  let v=S.pxmm||pxmm();
+  show('Ajustes',`
+  <div class="card"><h3>Calibrar pantalla</h3><p class="mute small">Pon una tarjeta (bancaria, de transporte o el carné; todas miden 85.6 mm) sobre la pantalla y mueve la barra hasta que el rectángulo azul mida exactamente lo mismo de ancho.</p>
+  <div style="overflow:hidden;padding:6px 0"><div id="cardr" style="height:0;border-radius:10px;background:linear-gradient(135deg,#1d4ed8,#0f2a63);"></div></div>
+  <input type="range" id="sl" min="2" max="12" step="0.01" value="${v}">
+  <div class="row"><button class="btn ghost" id="m">−</button><button class="btn ghost" id="p">+</button></div>
+  <p class="calc" id="cv"></p><button class="btn" id="ok">Guardar calibración</button></div>
+  <div class="card"><h3>Distancia para el juego de la E</h3><p class="mute small">Distancia entre tus ojos y el celular. Mídela una vez con una regla.</p>
+  <select id="dist">${[30,35,40,45,50].map(d=>`<option value="${d}" ${d==S.dist?'selected':''}>${d} cm</option>`).join('')}</select></div>
+  <div class="card"><h3>Acerca de</h3><p class="small mute">VisionLab · proyecto de Física para Ciencias de la Salud. Herramienta educativa y orientativa: no da diagnósticos.</p></div>`,()=>{
+    const upd=()=>{const r=$('#cardr');r.style.width=(85.6*v)+'px';r.style.height=(53.98*v)+'px';$('#cv').textContent=`${v.toFixed(2)} píxeles por milímetro · 1 px = ${(1/v).toFixed(3)} mm`};
+    upd();
+    $('#sl').oninput=e=>{v=+e.target.value;upd()};
+    $('#m').onclick=()=>{v=Math.max(2,v-.03);$('#sl').value=v;upd()};
+    $('#p').onclick=()=>{v=Math.min(12,v+.03);$('#sl').value=v;upd()};
+    $('#ok').onclick=()=>{S.pxmm=v;store.set('pxmm',v);$('#ok').textContent='Guardada ✓';setTimeout(back,500)};
+    $('#dist').onchange=e=>{S.dist=+e.target.value;store.set('dist',S.dist)};
+  });
+};
+
+/* ---------- utilidades de tests ---------- */
+function intro(id,steps,extra=''){
+  const t=TESTS.find(x=>x.id===id);
+  show(t.name,`<div class="card"><div class="ico" style="margin-bottom:12px">${ICO[id]}</div><h2>${t.name}</h2><p class="mute">${t.sub}</p>
+  ${steps.map((s,i)=>`<div class="kv" style="justify-content:flex-start"><span class="chip">${i+1}</span><span style="flex:1">${s}</span></div>`).join('')}</div>${extra}
+  <button class="btn" id="start">Empezar</button>`);
+}
+function eyePrompt(t,eyeName,other,cb,extra=''){
+  const R1=eyeName==='derecho';
+  show(t,`<div class="card res"><svg viewBox="0 0 120 120" style="width:110px"><circle cx="38" cy="60" r="26" fill="${R1?'#1d3d99':'#dbe3ee'}"/><circle cx="82" cy="60" r="26" fill="${R1?'#dbe3ee':'#1d3d99'}"/><circle cx="${R1?38:82}" cy="60" r="10" fill="#0b1530"/><circle cx="${R1?33:77}" cy="55" r="3.5" fill="#fff"/></svg>
+  <h2>Ojo ${eyeName}</h2><p>Tápate el ojo <b>${other}</b> con la palma de la mano, sin apretarlo.</p>${extra}<button class="btn" id="go">Listo, empezar</button></div>`,()=>{$('#go').onclick=cb});
+}
+function result(title,lvl,mainHtml,explain,rec){
+  if(rec)saveRec(rec);
+  const msg={g:'Tu resultado está dentro de lo esperado.',y:'Hay algo que vale la pena revisar con un profesional.',r:'Te recomendamos pedir una cita con optometría.'}[lvl];
+  show(title,`<div class="card res"><p class="mute" style="margin:0">Resultado</p>${mainHtml}<div style="margin:10px 0">${sem(lvl)}</div><p class="small">${msg}</p></div>
+  <div class="card"><h3>¿Qué significa?</h3>${explain}</div>
+  <div class="row"><button class="btn ghost" id="again">Repetir</button><button class="btn" id="more">Otras pruebas</button></div>
+  <p class="disc">Resultado orientativo. No es un diagnóstico.</p>`,()=>{$('#again').onclick=()=>go(stack[stack.length-1][0],null,false);$('#more').onclick=()=>tab('revisar')});
+}
+function flash(el,ok){if(!el)return;el.classList.add(ok?'ok':'no');setTimeout(()=>el.classList.remove('ok','no'),260)}
+function kbHtml(rows,extra=''){return `<div class="kb">${rows.map(r=>`<div class="kr">${r.split('').map(ch=>`<button class="key" data-k="${ch}">${ch}</button>`).join('')}</div>`).join('')}<div class="kr">${extra}<button class="key wide" data-k="DEL">⌫ Borrar</button></div></div>`}
+
+/* ---------- TEST 1: Agudeza (E) ---------- */
+function eSvg(px,dir){return `<svg width="${px}" height="${px}" viewBox="0 0 5 5" shape-rendering="crispEdges" style="transform:rotate(${dir*90}deg)"><path d="M0 0h5v1H1v1h4v1H1v1h4v1H0z" fill="#000"/></svg>`}
+R.agudeza=()=>{
+  intro('agudeza',[`Sostén el celular a <b>${S.dist} cm</b> de tus ojos (cámbialo en Ajustes).`,'Tápate un ojo. Primero el derecho, luego el izquierdo.','Desliza el dedo (o toca la flecha) hacia donde apuntan las patitas de la E.','La E se va haciendo más pequeña. Si no la ves, toca "No la veo".'],!S.pxmm?`<div class="card warnbox small">Tu pantalla no está calibrada, así que el tamaño de la E es aproximado. <a href="#" id="calnow">Calibrar ahora</a></div>`:'');
+  const c=$('#calnow');if(c)c.onclick=e=>{e.preventDefault();go('ajustes')};
+  $('#start').onclick=()=>{
+    const levels=[0.1,0.2,0.3,0.4,0.5,0.63,0.8,1.0];const eyes=['derecho','izquierdo'];const res=[];let eye=0;
+    const prompt=()=>eyePrompt('Juego de la E',eyes[eye],eyes[1-eye],play);
+    function play(){
+      let li=0,ok=0,bad=0,best=null,dir=-1;
+      show('Juego de la E',`<div class="stage" id="stage"><span class="tag" id="tag"></span><div id="ebox"></div></div>
+      <div class="arrows"><span></span><button data-d="3" aria-label="Arriba">↑</button><span></span><button data-d="2" aria-label="Izquierda">←</button><span></span><button data-d="0" aria-label="Derecha">→</button><span></span><button data-d="1" aria-label="Abajo">↓</button><span></span></div>
+      <button class="btn ghost" id="nosee">No la veo</button><p class="calc" id="calc"></p>`,()=>{
+        const st=$('#stage');
+        function draw(){const V=levels[li];const arc=5/V;const hmm=S.dist*10*Math.tan(arc/60*Math.PI/180);const hpx=hmm*pxmm();let nd;do{nd=rnd(4)}while(nd===dir);dir=nd;$('#ebox').innerHTML=eSvg(hpx,dir);$('#tag').textContent=`Ojo ${eyes[eye]} · nivel ${li+1} de ${levels.length}`;$('#calc').innerHTML=`Esta E mide <b>${hmm.toFixed(2)} mm</b> a ${S.dist} cm → si la ves, tu visión es de al menos ${V.toFixed(2)} (20/${Math.round(20/V)})`}
+        function ans(d){const good=d===dir;flash(st,good);good?ok++:bad++;
+          if(ok>=2){best=levels[li];li++;ok=0;bad=0;if(li>=levels.length)return done()}
+          else if(bad>=2)return done();
+          draw()}
+        function done(){res[eye]=best;eye++;eye<2?prompt():finish()}
+        $$('.arrows button').forEach(b=>b.onclick=()=>ans(+b.dataset.d));
+        $('#nosee').onclick=()=>ans(-1);
+        let sx=0,sy=0;st.addEventListener('pointerdown',e=>{sx=e.clientX;sy=e.clientY});
+        st.addEventListener('pointerup',e=>{const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.max(Math.abs(dx),Math.abs(dy))<30)return;ans(Math.abs(dx)>Math.abs(dy)?(dx>0?0:2):(dy>0?1:3))});
+        draw();
+      });
+    }
+    function finish(){
+      const f=v=>v?`${v.toFixed(2)} <span class="mute small">(20/${Math.round(20/v)})</span>`:'menos de 0.1';
+      const w=Math.min(res[0]||0,res[1]||0);const diff=Math.abs(levels.indexOf(res[0])-levels.indexOf(res[1]));
+      let lvl=w>=0.8?'g':w>=0.5?'y':'r';if(lvl==='g'&&diff>=2)lvl='y';
+      result('Juego de la E',lvl,`<div class="kv"><span>Ojo derecho</span><b>${f(res[0])}</b></div><div class="kv"><span>Ojo izquierdo</span><b>${f(res[1])}</b></div>`,
+      `<p>La agudeza visual mide el detalle más pequeño que distingues. <b>1.0 (20/20)</b> es lo normal. Con <b>0.5 (20/40)</b> necesitas que la letra sea el doble de grande para verla.</p>
+      <p>Si un ojo ve bastante peor que el otro, o los dos están por debajo de 0.8, puede ser que las lentes del ojo no estén juntando bien la luz en la retina (miopía, hipermetropía o astigmatismo). Eso se corrige con gafas.</p>
+      <p class="mute small">Este test es de visión cercana (a ${S.dist} cm). La miopía se nota más de lejos, así que un resultado bueno aquí no descarta miopía.</p>`,
+      {t:'agudeza',lvl,txt:`OD ${res[0]?res[0].toFixed(2):'<0.1'} · OI ${res[1]?res[1].toFixed(2):'<0.1'}`});
+    }
+    prompt();
+  };
+};
+
+/* ---------- TEST 2: Punto próximo ---------- */
+R.proximo=()=>{
+  intro('proximo',['Necesitas una regla o metro.','Con ambos ojos abiertos, mira el texto pequeño de la siguiente pantalla.','Acerca el celular a tu cara despacio hasta que el texto <b>empiece a verse borroso</b>.','Mide esa distancia desde el ojo hasta la pantalla y escríbela con tu edad.']);
+  $('#start').onclick=()=>{
+    const fs=Math.max(9,1.45*pxmm());
+    show('Punto próximo',`<div class="stage" style="padding:20px;min-height:200px"><p style="font-size:${fs}px;line-height:1.35;margin:0;font-family:Georgia,serif;color:#000">El ojo humano funciona como una cámara con un lente que cambia de forma. Cuando miras algo cerca, el músculo ciliar se contrae y el cristalino se vuelve más curvo, aumentando su potencia en dioptrías.</p></div>
+    <div class="card" style="margin-top:12px"><label class="f" for="cm">Distancia donde se vuelve borroso (cm)</label><input type="number" id="cm" inputmode="decimal" min="3" max="200" placeholder="Ej. 12">
+    <label class="f" for="age">Tu edad</label><input type="number" id="age" inputmode="numeric" min="5" max="100" value="${store.get('age','')}" placeholder="Ej. 19">
+    <p class="small" id="err" style="color:var(--r);margin-top:8px"></p><button class="btn" id="calc">Calcular</button></div>`,()=>{
+      $('#calc').onclick=()=>{
+        const cm=parseFloat($('#cm').value),age=parseInt($('#age').value,10);
+        if(!(cm>=3&&cm<=200)||!(age>=5&&age<=100)){$('#err').textContent='Escribe una distancia entre 3 y 200 cm y una edad válida.';return}
+        store.set('age',age);
+        const A=100/cm,min=Math.max(0.5,15-0.25*age),mean=Math.max(0.75,18.5-0.3*age);
+        const vage=Math.round(Math.min(80,Math.max(8,(18.5-A)/0.3)));
+        let lvl=A>=min?'g':A>=0.75*min?'y':'r';
+        const presb=age>=40&&A<min;if(presb&&lvl==='r')lvl='y';
+        const pct=v=>Math.min(100,v/Math.max(A,mean)/1.1*100);
+        const ncm=Math.round(100/mean),mcm=Math.round(100/min);const pc=v=>Math.min(100,v/Math.max(cm,mcm)*100);
+        result('Punto próximo',lvl,`<div class="big">${cm} cm</div><p class="mute">lo más cerca que ves nítido</p>
+        <div style="text-align:left"><div class="small">Tú: ${cm} cm</div><div class="bar"><i style="width:${pc(cm)}%"></i></div>
+        <div class="small">Lo normal a los ${age} años: unos ${ncm} cm</div><div class="bar"><i style="width:${pc(ncm)}%;background:var(--acc)"></i></div>
+        <div class="small">Límite de lo normal: ${mcm} cm (barra más corta = mejor)</div><div class="bar"><i style="width:${pc(mcm)}%;background:var(--mute)"></i></div></div>
+        <div class="kv"><span>Tu "edad visual" de enfoque</span><b>~${vage} años</b></div>`,
+        `<p>Para ver algo de cerca, el músculo del ojo hace que el <b>cristalino</b> se ponga más redondo, así junta más la luz y la imagen cae en la retina. Esto se llama <b>acomodación</b>. Mientras más cerca alcanzas a ver nítido, mejor funciona.</p>
+        <p>Con la edad el cristalino se endurece y ya no se redondea tanto: es la <b>presbicia</b> (vista cansada). Por eso hacia los 45 años la gente aleja el celular para leer.</p>
+        ${presb?'<p><b>A tu edad es normal.</b> Unas gafas para leer (lentes convergentes) lo solucionan; el optómetra te dice cuáles.</p>':''}
+        <p class="mute small">Si eres miope y no tienes las gafas puestas, puedes ver de cerca mejor de lo normal.</p>`,
+        {t:'proximo',lvl,txt:`Nítido desde ${cm} cm`});
+      };
+    });
+  };
+};
+
+/* ---------- TEST 3: Astigmatismo ---------- */
+function dialSvg(sel){
+  const c=150;let s=`<svg viewBox="0 0 300 300" style="width:min(86vw,320px);display:block;margin:auto"><rect width="300" height="300" fill="#fff"/>`;
+  for(let k=1;k<=12;k++){const a=(k*30-90)*Math.PI/180,nx=-Math.sin(a),ny=Math.cos(a);const on=sel.has(k);
+    s+=`<g data-k="${k}" style="cursor:pointer">`;
+    for(const o of [-5,0,5]){s+=`<line x1="${c+28*Math.cos(a)+o*nx}" y1="${c+28*Math.sin(a)+o*ny}" x2="${c+118*Math.cos(a)+o*nx}" y2="${c+118*Math.sin(a)+o*ny}" stroke="${on?'#f5a524':'#000'}" stroke-width="2.2"/>`}
+    s+=`<line x1="${c+28*Math.cos(a)}" y1="${c+28*Math.sin(a)}" x2="${c+140*Math.cos(a)}" y2="${c+140*Math.sin(a)}" stroke="transparent" stroke-width="26"/><text x="${c+136*Math.cos(a)}" y="${c+136*Math.sin(a)+6}" text-anchor="middle" font-size="17" font-weight="700" fill="${on?'#c77b00':'#333'}" font-family="Figtree,sans-serif">${k}</text></g>`}
+  return s+`<circle cx="${c}" cy="${c}" r="5" fill="#d33"/></svg>`;
+}
+R.astig=()=>{
+  intro('astig',['Celular a unos 40 cm, buena luz.','Tápate un ojo y mira el punto rojo del centro.','Fíjate si todas las líneas se ven <b>igual de negras y nítidas</b>.','Repite con el otro ojo.']);
+  $('#start').onclick=()=>{
+    const eyes=['derecho','izquierdo'],res=[];let eye=0;
+    const prompt=()=>eyePrompt('Reloj del astigmatismo',eyes[eye],eyes[1-eye],ask);
+    function ask(){
+      show('Reloj del astigmatismo',`<div class="stage" style="padding:10px">${dialSvg(new Set())}</div><div class="card" style="margin-top:12px"><h3>Ojo ${eyes[eye]}: ¿todas las líneas se ven igual?</h3><button class="btn" id="same">Sí, todas iguales</button><button class="btn ghost" id="diff">No, unas se ven más oscuras</button></div>`,()=>{
+        $('#same').onclick=()=>{res[eye]=[];next()};
+        $('#diff').onclick=pick;
+      });
+    }
+    function pick(){
+      const sel=new Set();
+      const render=()=>{show('Reloj del astigmatismo',`<div class="stage" style="padding:10px" id="dial">${dialSvg(sel)}</div><div class="card" style="margin-top:12px"><h3>Toca las líneas que ves más oscuras</h3><p class="mute small">Seleccionadas: ${sel.size?[...sel].sort((a,b)=>a-b).join(', '):'ninguna'}</p><button class="btn" id="okp" ${sel.size?'':'disabled'}>Listo</button></div>`,()=>{
+        $$('#dial g[data-k]').forEach(g=>g.onclick=()=>{const k=+g.dataset.k;sel.has(k)?sel.delete(k):sel.add(k);render()});
+        $('#okp').onclick=()=>{if(sel.size){res[eye]=[...sel].sort((a,b)=>a-b);next()}};
+      })};render();
+    }
+    function next(){eye++;eye<2?prompt():finish()}
+    function finish(){
+      const any=res.some(r=>r.length);const lvl=any?'y':'g';
+      const desc=r=>r.length?`líneas ${r.join(', ')}`:'todas iguales';
+      result('Reloj del astigmatismo',lvl,`<div class="kv"><span>Ojo derecho</span><b>${desc(res[0])}</b></div><div class="kv"><span>Ojo izquierdo</span><b>${desc(res[1])}</b></div>`,
+      `<p>En un ojo sin astigmatismo, la córnea es redonda como un balón de fútbol y dobla la luz igual en todas las direcciones: todas las líneas se ven iguales.</p>
+      <p>Con <b>astigmatismo</b>, la córnea es más curva en una dirección, como un balón de rugby. Las líneas en esa dirección quedan enfocadas sobre la retina y se ven más negras; las otras se ven borrosas o grises.</p>
+      <p>Se corrige con lentes <b>cilíndricos</b>, que tienen potencia solo en un eje.</p>`,
+      {t:'astig',lvl,txt:any?'Líneas desiguales':'Todas iguales'});
+    }
+    prompt();
+  };
+};
+
+/* ---------- TEST 4: Colores (difícil) ---------- */
+function genPlate(cv,txt,colorFn){
+  const N=300,dpr=Math.min(window.devicePixelRatio||1,2);cv.width=N*dpr;cv.height=N*dpr;cv.style.width='min(82vw,300px)';cv.style.height='auto';
+  const ctx=cv.getContext('2d');ctx.setTransform(dpr,0,0,dpr,0,0);
+  const m=document.createElement('canvas');m.width=m.height=N;const mc=m.getContext('2d');mc.font=`800 ${txt.length>1?150:200}px Arial,Helvetica,sans-serif`;mc.textAlign='center';mc.textBaseline='middle';mc.fillStyle='#000';mc.fillText(txt,N/2,N/2+8);
+  const md=mc.getImageData(0,0,N,N).data;const inM=(x,y)=>{x|=0;y|=0;return x>=0&&y>=0&&x<N&&y<N&&md[(y*N+x)*4+3]>110};
+  const R0=N/2-3,cs=[];const grid={};const G=20;
+  for(let a=0;a<14000&&cs.length<1300;a++){
+    const r=2+Math.random()*Math.random()*8,ang=Math.random()*Math.PI*2,d=Math.sqrt(Math.random())*(R0-r),x=N/2+Math.cos(ang)*d,y=N/2+Math.sin(ang)*d;
+    const gx=Math.floor(x/G),gy=Math.floor(y/G);let ok=true;
+    for(let i=-1;i<=1&&ok;i++)for(let j=-1;j<=1&&ok;j++){const cell=grid[(gx+i)+','+(gy+j)];if(cell)for(const c of cell){const dx=c.x-x,dy=c.y-y,rr=c.r+r+1.1;if(dx*dx+dy*dy<rr*rr){ok=false;break}}}
+    if(ok){const c={x,y,r};cs.push(c);(grid[gx+','+gy]=grid[gx+','+gy]||[]).push(c)}
+  }
+  ctx.fillStyle='#fff';ctx.fillRect(0,0,N,N);
+  for(const c of cs){ctx.fillStyle=colorFn(inM(c.x,c.y));ctx.beginPath();ctx.arc(c.x,c.y,c.r,0,Math.PI*2);ctx.fill()}
+}
+R.color=()=>{
+  intro('color',['Sube el brillo y quita el modo noche o el filtro de luz azul.','Con ambos ojos, busca el número de <b>2 cifras</b> escondido en los puntos.','Escríbelo con el teclado. Si no ves nada, toca "No veo".','Son 10 láminas más una de práctica. Los colores se parecen cada vez más y los puntos cambian de brillo para que no puedas guiarte por la luz.']);
+  $('#start').onclick=()=>{
+    const AX={rg:{bg:95,fig:18,name:'rojo-verde'},by:{bg:160,fig:222,name:'azul-amarillo'}};
+    const D=[1,.55,.36,.25,.17];
+    const jit=(v,a)=>v+(Math.random()*2-1)*a;
+    const plates=[{ctrl:true}];D.forEach((d,i)=>{plates.push({ax:'rg',d,i});plates.push({ax:'by',d,i})});
+    plates.forEach(p=>{p.n=String(10+rnd(90))});
+    let i=0,typed='';const sc={rg:0,by:0};let ctrlOk=true;let busy=false;
+    function colorFor(p){
+      if(p.ctrl)return f=>f?`hsl(${jit(218,6)} 65% ${jit(42,6)}%)`:`hsl(0 0% ${jit(72,8)}%)`;
+      const A=AX[p.ax];return f=>{const h=f?A.bg+(A.fig-A.bg)*p.d:A.bg;return `hsl(${jit(h,4)} ${jit(52,9)}% ${jit(58,11)}%)`};
+    }
+    function draw(){
+      typed='';busy=false;const p=plates[i];
+      show('Detective de colores',`<div class="stage" id="stage" style="padding:16px"><span class="tag">${i===0?'Práctica':`Lámina ${i} de 10`}</span><canvas id="cv"></canvas></div>
+      <div class="slots" id="slots"></div>
+      ${kbHtml(['12345','67890'],'<button class="key wide" data-k="NONE">No veo</button>')}`,()=>{
+        genPlate($('#cv'),p.n,colorFor(p));slots();
+        $$('.key').forEach(b=>b.onclick=()=>key(b.dataset.k));
+      });
+    }
+    function slots(rev){$('#slots').innerHTML=rev?rev:[0,1].map(k=>`<span class="slot ${k===typed.length?'cur':''}">${typed[k]||''}</span>`).join('')}
+    function key(k){if(busy)return;if(k==='DEL'){typed=typed.slice(0,-1);slots();return}if(k==='NONE'){typed='';return submit()}if(typed.length<2){typed+=k;slots()}if(typed.length===2)submit()}
+    function submit(){busy=true;const p=plates[i];const ok=typed===p.n;flash($('#stage'),ok);
+      slots(`<span class="slot ${ok?'good':'bad'}" style="width:auto;padding:0 14px">${ok?'✓ '+p.n:(typed||'—')+' · era '+p.n}</span>`);
+      if(p.ctrl)ctrlOk=ok;else if(ok)sc[p.ax]++;
+      setTimeout(()=>{i++;i<plates.length?draw():finish()},900)}
+    function finish(){
+      const lvl=sc.rg>=4&&sc.by>=4?'g':sc.rg<=2?'r':'y';
+      result('Detective de colores',lvl,`<div class="big">${sc.rg+sc.by} / 10</div>
+      <div style="text-align:left"><div class="small">Rojo-verde: ${sc.rg} de 5</div><div class="bar"><i style="width:${sc.rg*20}%;background:#d9694a"></i></div>
+      <div class="small">Azul-amarillo: ${sc.by} de 5</div><div class="bar"><i style="width:${sc.by*20}%;background:#3b82f6"></i></div></div>`,
+      `<p>En la retina hay tres tipos de <b>conos</b>: S (azul, ~420 nm), M (verde, ~530 nm) y L (rojo, ~560 nm). El cerebro compara sus señales para crear los colores.</p>
+      <p>Cada par de láminas tenía colores más parecidos. Las últimas son difíciles para cualquiera: miden tu <b>umbral</b>, la diferencia mínima de color que distingues.</p>
+      <p>Si fallaste muchas <b>rojo-verde</b> pero no las azul-amarillo, puede ser una deficiencia de los conos M o L. Le pasa a cerca del 8% de los hombres y a menos del 1% de las mujeres, porque el gen está en el cromosoma X. Las fallas <b>azul-amarillo</b> son raras de nacimiento, pero pueden aparecer con cataratas o enfermedades de la retina.</p>
+      ${ctrlOk?'':'<p><b>No acertaste la lámina de práctica</b>, que casi todos ven. Revisa el brillo y que no haya filtros de color activos, y repite.</p>'}
+      <p class="mute small">Las pantallas no muestran colores calibrados como el test de Ishihara oficial, así que esto es orientativo.</p>`,
+      {t:'color',lvl,txt:`RV ${sc.rg}/5 · AA ${sc.by}/5`});
+    }
+    draw();
+  };
+};
+
+/* ---------- TEST 5: Contraste (difícil, escribir) ---------- */
+R.contraste=()=>{
+  intro('contraste',['Brillo al máximo, sin modo oscuro ni filtro de luz azul.','Celular a unos 50 cm, con ambos ojos abiertos.','Verás <b>3 letras</b>. Escríbelas con el teclado en el mismo orden.','Para pasar de nivel necesitas al menos 2 de 3 bien. Son 14 niveles, cada uno más tenue: llegar al final es casi imposible.']);
+  $('#start').onclick=()=>{
+    const SL='CDHKNORSVZ'.split(''),NL=14;let k=0,best=-1,letters=[],typed='',busy=false,total=0;
+    const cOf=k=>Math.pow(10,-0.15*k);
+    const vOf=c=>Math.min(254,Math.round(255*Math.pow(1-c,1/2.2)));
+    const realC=v=>1-Math.pow(v/255,2.2);
+    function draw(){
+      letters=shuffle(SL.slice()).slice(0,3);typed='';busy=false;const v=vOf(cOf(k));
+      const fs=Math.min(14*pxmm()/0.72,(view.clientWidth-40)/3.5);
+      show('Letras fantasma',`<div class="stage" id="stage" style="min-height:190px"><span class="tag">Nivel ${k+1} de ${NL} · contraste ${(realC(v)*100).toFixed(2)}%</span><div style="font:700 ${fs}px Helvetica,Arial,sans-serif;color:rgb(${v},${v},${v});letter-spacing:.35em;margin-right:-.35em;padding-top:14px">${letters.join('')}</div></div>
+      <div class="slots" id="slots"></div>
+      ${kbHtml(['QWERTYUIOP','ASDFGHJKL','ZXCVBNM'])}
+`,()=>{
+        slots();$$('.key').forEach(b=>b.onclick=()=>key(b.dataset.k));
+      });
+    }
+    function slots(){$('#slots').innerHTML=[0,1,2].map(i=>`<span class="slot ${i===typed.length?'cur':''}">${typed[i]||''}</span>`).join('')}
+    function key(ch){if(busy)return;if(ch==='DEL'){typed=typed.slice(0,-1);slots();return}if(typed.length<3){typed+=ch;slots()}if(typed.length===3){busy=true;setTimeout(check,150)}}
+    function check(){
+      let ok=0;for(let i=0;i<3;i++)if(typed[i]===letters[i])ok++;total+=ok;
+      flash($('#stage'),ok>=2);
+      $('#slots').innerHTML=letters.map((l,i)=>`<span class="slot ${typed[i]===l?'good':'bad'}">${typed[i]}${typed[i]!==l?`<small>${l}</small>`:''}</span>`).join('');
+      setTimeout(()=>{if(ok>=2){best=k;k++;k>=NL?finish():draw()}else finish()},1000);
+    }
+    function finish(){
+      const lcs=best<0?0:0.15*best;const lvl=lcs>=1.5?'g':lcs>=1.2?'y':'r';
+      const v=best<0?null:vOf(cOf(best));
+      result('Letras fantasma',lvl,`<div class="big">Nivel ${best+1}</div><p class="mute">de 14 niveles</p><div class="kv"><span>Letra más tenue que leíste</span><b>${v!=null?(realC(v)*100).toFixed(1)+'% de contraste':'ninguna'}</b></div><div class="kv"><span>Letras acertadas</span><b>${total}</b></div>`,
+      `<p>Esta prueba mide cuánta <b>luz</b> de diferencia necesitas para distinguir una letra del fondo. Cada nivel la letra refleja casi la misma luz que el fondo blanco.</p>
+      <p>La agudeza (juego de la E) mide qué tan <b>pequeño</b> ves; esta mide qué tan <b>tenue</b> ves. Puedes ver 20/20 y aun así ver mal con niebla o de noche.</p>
+      <p>Lo esperado en una persona joven es llegar al <b>nivel 11 o más</b>. Este resultado baja con cataratas, glaucoma, ojo seco o cansancio visual.</p>`,
+      {t:'contraste',lvl,txt:`Nivel ${best+1} de 14`});
+    }
+    draw();
+  };
+};
+
+/* ---------- TEST 6: Campo visual ---------- */
+R.campo=()=>{
+  intro('campo',['Busca un lugar con poca luz y sube el brillo.','Sostén el celular <b>vertical</b> a unos <b>20 cm</b> de tu cara.','Tápate un ojo y mira <b>siempre</b> la cruz naranja del centro. No muevas los ojos para buscar.','Toca la pantalla en cualquier parte cada vez que veas un puntico aparecer, aunque sea de reojo.','Dura menos de 1 minuto por ojo. A veces no aparece nada: no toques si no viste.']);
+  $('#start').onclick=()=>{
+    const eyes=['derecho','izquierdo'],res=[];let eye=0;
+    const prompt=()=>eyePrompt('Campo visual',eyes[eye],eyes[1-eye],()=>runField(r=>{res[eye]=r;eye++;eye<2?prompt():finish()}),'<p class="small mute">Celular vertical, a 20 cm.</p>');
+    function mapSvg(r){
+      const W=r.W,Hh=r.H,sc=150/Math.max(W,Hh),w=W*sc,h=Hh*sc;
+      const degX=deg(Math.atan((W*0.45/pxmm())/200)),degY=deg(Math.atan((Hh*0.45/pxmm())/200));
+      return `<svg viewBox="-20 -14 ${w+40} ${h+28}" style="width:46%;height:auto"><rect width="${w}" height="${h}" rx="8" fill="#161616"/><path d="M${w/2-6} ${h/2}h12M${w/2} ${h/2-6}v12" stroke="#f5a524" stroke-width="2"/>
+      ${r.pts.map(t=>{const x=w/2+t.p[0]*0.45*w,y=h/2+t.p[1]*0.45*h;return t.seen?`<circle cx="${x}" cy="${y}" r="5" fill="#4cd38a"/>`:`<path d="M${x-5} ${y-5}l10 10M${x+5} ${y-5}l-10 10" stroke="#ff6b6b" stroke-width="3"/>`}).join('')}
+      <text x="${w/2}" y="${h+12}" fill="currentColor" font-size="10" text-anchor="middle">±${degX.toFixed(0)}° horiz · ±${degY.toFixed(0)}° vert</text></svg>`;
+    }
+    function finish(){
+      const miss=res.map(r=>r.pts.filter(t=>!t.seen).length),fp=res.map(r=>r.fp);
+      const worst=Math.max(...miss);let lvl=worst<=2?'g':worst<=5?'y':'r';if(lvl==='g'&&Math.max(...fp)>=3)lvl='y';
+      result('Campo visual',lvl,`<div class="row" style="justify-content:center;gap:4%"><div style="width:46%"><b class="small">Ojo derecho</b></div><div style="width:46%"><b class="small">Ojo izquierdo</b></div></div>
+      <div class="row" style="justify-content:center;gap:4%;flex-wrap:nowrap">${mapSvg(res[0])}${mapSvg(res[1])}</div>
+      <p class="small mute">Verde: lo viste · Rojo: no lo viste</p>
+      <div class="kv"><span>Puntos no vistos</span><b>OD ${miss[0]} · OI ${miss[1]} de ${res[0].pts.length}</b></div><div class="kv"><span>Toques sin punto (falsos positivos)</span><b>${fp[0]+fp[1]}</b></div>`,
+      `<p>El <b>campo visual</b> es todo lo que ves sin mover los ojos. Esta prueba es una versión casera de la <b>perimetría</b>, el examen que se usa para detectar glaucoma.</p>
+      <p>En el <b>glaucoma</b> se daña el nervio óptico, casi siempre por presión alta dentro del ojo. Las primeras zonas que se pierden son las de los bordes, y la persona no lo nota porque el cerebro "rellena" los huecos. Por eso se llama "el ladrón silencioso de la vista", y el daño es irreversible.</p>
+      <p class="small mute">Con el celular solo se revisa la parte central de tu visión; el examen real revisa mucho más. Si tocaste sin ver puntos o moviste los ojos, el resultado no es confiable.</p>`,
+      {t:'campo',lvl,txt:`No vistos: OD ${miss[0]} · OI ${miss[1]}`});
+    }
+    prompt();
+  };
+};
+function runField(onDone){
+  const o=overlay(`<div class="fx">+</div><div class="fmsg" id="fm">Mira la cruz y toca la pantalla para empezar</div><button class="fq" id="fq">Salir</button><div class="fprog" id="fp"></div>`,'field');
+  const xs=[-.85,-.45,0,.45,.85],ys=[-.85,-.45,0,.45,.85];const pts=[];xs.forEach(x=>ys.forEach(y=>{if(x||y)pts.push({p:[x,y],seen:false})}));
+  const trials=shuffle([...pts.map(t=>({t})),{c:1},{c:1},{c:1},{c:1}]);
+  let ti=0,active=null,fp=0,started=false,dead=false;const timers=[];
+  const later=(f,ms)=>timers.push(setTimeout(()=>{if(!dead)f()},ms));
+  const stop=()=>{dead=true;timers.forEach(clearTimeout);closeOv()};
+  onLeave(stop);
+  o.querySelector('#fq').onclick=e=>{e.stopPropagation();stop();back()};
+  o.addEventListener('pointerdown',e=>{if(e.target.id==='fq')return;if(!started){started=true;o.querySelector('#fm').textContent='';next();return}if(active)active.seen=true;else fp++});
+  function next(){
+    o.querySelector('#fp').textContent=`${ti} de ${trials.length}`;
+    if(ti>=trials.length){const W=o.clientWidth,Hh=o.clientHeight;stop();onDone({pts,fp,W,H:Hh});return}
+    const tr=trials[ti++];
+    later(()=>{
+      if(!tr.c){const el=document.createElement('div');el.className='stim';el.style.left=(50+tr.t.p[0]*45)+'%';el.style.top=(50+tr.t.p[1]*45)+'%';o.appendChild(el);later(()=>el.remove(),200)}
+      active={seen:false};
+      later(()=>{if(tr.c){if(active.seen)fp++}else tr.t.seen=active.seen;active=null;next()},1150);
+    },500+Math.random()*1000);
+  }
+}
+
+/* ---------- TEST 7: Punto ciego ---------- */
+R.ciego=()=>{
+  intro('ciego',['Necesitas una regla o metro.','Gira el celular <b>horizontal</b> si puedes (funciona mejor).','Tápate el ojo <b>izquierdo</b> y con el derecho mira fijamente la cruz ✚.','Empieza con el celular muy cerca de tu cara y aléjalo despacio, sin dejar de mirar la cruz.','En algún momento <b>el círculo negro desaparece</b>. Quédate quieto ahí y mide la distancia.']);
+  $('#start').onclick=()=>{
+    show('Punto ciego',`<div class="stage" id="bs" style="min-height:170px;display:block"></div>
+    <div class="card" style="margin-top:12px"><p class="small">Ojo izquierdo tapado · mira la cruz · aleja el celular hasta que el círculo desaparezca.</p>
+    <label class="f" for="cm">¿A qué distancia desapareció? (cm)</label><input type="number" id="cm" inputmode="decimal" min="5" max="80" placeholder="Ej. 30">
+    <p class="small" id="err" style="color:var(--r);margin-top:8px"></p><button class="btn" id="calc">Continuar</button></div>`,()=>{
+      const st=$('#bs');let sep=0;
+      const draw=()=>{const w=st.clientWidth;const sepPx=Math.min(85*pxmm(),w-70);sep=sepPx/pxmm();st.innerHTML=`<div style="position:absolute;left:24px;top:50%;transform:translate(-50%,-50%);font:800 32px/1 sans-serif;color:#000">+</div><div style="position:absolute;left:${24+sepPx}px;top:50%;width:${Math.max(18,5*pxmm())}px;height:${Math.max(18,5*pxmm())}px;border-radius:50%;background:#000;transform:translate(-50%,-50%)"></div><span class="tag" style="top:auto;bottom:8px">Separación: ${sep.toFixed(0)} mm</span>`};
+      draw();const ro=new ResizeObserver(draw);ro.observe(st);onLeave(()=>ro.disconnect());
+      $('#calc').onclick=()=>{
+        const cm=parseFloat($('#cm').value);if(!(cm>=5&&cm<=80)){$('#err').textContent='Escribe una distancia entre 5 y 80 cm.';return}
+        const ang=deg(Math.atan(sep/(cm*10)));ro.disconnect();
+        const ok=ang>=11&&ang<=19;
+        trick(ang,cm,sep,ok);
+      };
+    });
+  };
+  function trick(ang,cm,sep,ok){
+    show('Punto ciego',`<div class="card"><h3>Ahora, el truco del cerebro 🧠</h3><p class="small">Mismo ojo tapado, misma distancia (${cm} cm). Mira la cruz. Cuando el hueco de la línea caiga en tu punto ciego, ¿ves la línea completa?</p></div>
+    <div class="stage" id="bs2" style="min-height:170px;display:block"></div>
+    <button class="btn" id="yes">¡Sí! La veo completa</button><button class="btn ghost" id="no">No me funcionó</button>`,()=>{
+      const st=$('#bs2');const w=st.clientWidth;const sepPx=sep*pxmm();const gap=Math.max(18,5*pxmm())*1.1;
+      st.innerHTML=`<div style="position:absolute;left:24px;top:50%;transform:translate(-50%,-50%);font:800 32px/1 sans-serif;color:#000">+</div>
+      <div style="position:absolute;left:46px;width:${Math.max(0,sepPx-22-gap/2)}px;top:50%;height:6px;margin-top:-3px;background:#1d4ed8"></div>
+      <div style="position:absolute;left:${24+sepPx+gap/2}px;right:10px;top:50%;height:6px;margin-top:-3px;background:#1d4ed8"></div>`;
+      const fin=filled=>result('Encuentra tu punto ciego',ok?'g':'y',`<div class="big">${cm} cm</div><p class="mute">el círculo desapareció a esta distancia</p><div class="kv"><span>El cerebro rellenó la línea</span><b>${filled?'Sí':'No'}</b></div>`,
+        `        <p>¡Todos tenemos un punto ciego! Es el lugar de la retina por donde sale el <b>nervio óptico</b> (el disco óptico): ahí no hay células que detecten la luz, así que lo que cae ahí no se ve.</p>
+        <p>Como el ojo funciona como una lente convergente que forma la imagen <b>invertida</b>, el nervio está del lado de la nariz en la retina, pero el punto ciego lo ves hacia el lado de la oreja.</p>
+        <p>No lo notamos porque el otro ojo cubre ese hueco y porque el <b>cerebro lo rellena</b> con lo que hay alrededor, como con la línea. Vemos con los ojos, pero <b>el que construye la imagen es el cerebro</b>.</p>
+        ${ok?'':'<p class="small mute">Tu medida salió un poco distinta de lo típico. Puede ser que te hayas movido: intenta de nuevo con calma.</p>'}`,
+        {t:'ciego',lvl:ok?'g':'y',txt:`Desapareció a ${cm} cm`});
+      $('#yes').onclick=()=>fin(true);$('#no').onclick=()=>fin(false);
+    });
+  }
+};
+
+/* ================= SIMULADOR: PONTE EN SUS OJOS ================= */
+const ID=[1,0,0,0,0,0,1,0,0,0,0,0,1,0,0,0,0,0,1,0];
+const m3=a=>[a[0],a[1],a[2],0,0,a[3],a[4],a[5],0,0,a[6],a[7],a[8],0,0,0,0,0,1,0];
+const DM={protan:m3([0.152286,1.052583,-0.204868,0.114503,0.786281,0.099216,-0.003882,-0.048116,1.051998]),
+          deutan:m3([0.367322,0.860646,-0.227968,0.280085,0.672501,0.047413,-0.011820,0.042940,0.968881]),
+          tritan:m3([1.255528,-0.076749,-0.178779,-0.078411,0.930809,0.147602,0.004733,0.691367,0.303900])};
+const CATM=[.78,.22,.05,0,.07, .1,.78,.07,0,.06, .05,.2,.42,0,.03, 0,0,0,1,0];
+const lerpM=(A,B,t)=>A.map((v,i)=>v+(B[i]-v)*t);
+const CONDS=[
+ {id:'normal',n:'Normal',q:'Así ve un ojo sano',cause:'La córnea y el cristalino enfocan la luz justo sobre la retina.',phys:'Escoge una condición arriba para ver cómo cambia la imagen. En glaucoma y retinopatía, mueve el dedo sobre la imagen: las manchas siguen tu mirada.',fix:''},
+ {id:'miopia',n:'Miopía',ref:1,lens:s=>`−${(6*s).toFixed(2)} D (divergente)`,q:'¿Por qué de lejos veo borroso?',cause:'El ojo es muy largo o la córnea muy curva: tiene demasiada potencia.',phys:'La imagen de lo lejano se forma <b>antes</b> de la retina y llega desenfocada. Fíjate: el letrero y la cartilla se ven borrosos, pero el celular en la mano se ve bien.',fix:'Lentes <b>divergentes</b> (cóncavos), con dioptrías negativas.'},
+ {id:'hiper',n:'Hipermetropía',ref:1,lens:s=>`+${(4*s).toFixed(2)} D (convergente)`,q:'¿Me cuesta enfocar de cerca?',cause:'El ojo es muy corto o la córnea muy plana: le falta potencia.',phys:'La imagen tiende a formarse <b>detrás</b> de la retina. El cristalino se esfuerza todo el tiempo para compensar, sobre todo de cerca: por eso da dolor de cabeza leer.',fix:'Lentes <b>convergentes</b> (convexos), con dioptrías positivas.'},
+ {id:'astig',n:'Astigmatismo',ref:1,lens:s=>`cilindro −${(3*s).toFixed(2)} D`,q:'¿Por qué las luces se ven estiradas?',cause:'La córnea tiene forma de balón de rugby: es más curva en una dirección que en otra.',phys:'Tiene dos potencias distintas, así que la luz no se enfoca en un punto sino en dos líneas. Mira las luces de los postes: se estiran hacia los lados.',fix:'Lentes <b>cilíndricos o tóricos</b>, con potencia en un solo eje.'},
+ {id:'presbicia',n:'Presbicia',ref:1,lens:s=>`+${(0.75+2.25*s).toFixed(2)} D para leer`,q:'El síndrome de los "brazos cortos"',cause:'Con la edad (desde los ~45 años) el cristalino se pone rígido.',phys:'Pierde la <b>acomodación</b>: ya no puede curvarse para sumar dioptrías al mirar de cerca. De lejos todo está nítido, pero el mensaje del celular no se lee.',fix:'Lentes de lectura, bifocales o progresivos (convergentes).'},
+ {id:'cataratas',n:'Cataratas',q:'¿Como un vidrio empañado?',cause:'Las proteínas del cristalino se acumulan y lo vuelven opaco y amarillento.',phys:'La luz se <b>dispersa</b>: choca con las partículas y se desvía en todas direcciones antes de llegar a la retina. Baja el contraste, los colores se ven amarillentos y las luces encandilan con halos.',fix:'Cirugía: se cambia el cristalino por un lente intraocular. <b>¡Las gafas no lo curan!</b>'},
+ {id:'glaucoma',n:'Glaucoma',q:'Visión de túnel',cause:'Daño progresivo del nervio óptico, casi siempre por presión alta dentro del ojo.',phys:'Las señales de los bordes de la retina no llegan al cerebro. Empieza por la periferia y la persona no lo nota. <b>Mueve el dedo sobre la imagen</b>: el túnel sigue tu mirada.',fix:'Gotas o cirugía para bajar la presión. El daño es <b>irreversible</b>: hay que detectarlo a tiempo (prueba el test de campo visual).'},
+ {id:'retino',n:'Retinopatía',q:'Manchas oscuras que siguen la mirada',cause:'Daño en los vasos sanguíneos que alimentan la retina, muy frecuente en la diabetes.',phys:'Donde la retina se daña no hay fotorreceptores funcionando: aparecen <b>escotomas</b> (manchas ciegas). <b>Mueve el dedo</b>: las manchas van a donde mires.',fix:'Láser, inyecciones y controlar el azúcar en sangre. No se arregla con gafas.'},
+ {id:'dalton',n:'Daltonismo',q:'¿El semáforo de qué color está?',cause:'Uno de los tres tipos de conos falta o funciona distinto. Casi siempre es hereditario.',phys:'Cada color es una onda distinta y la retina tiene células para el rojo, el verde y el azul. Si falla un tipo, esos colores se confunden. Mira las manzanas, los limones y el semáforo.',fix:'No tiene cura. Algunas gafas con filtros ayudan a distinguir mejor ciertos colores.'}
+];
+function sceneSvg(){
+  const win=(x,y,w,h,cols,rows,c)=>{let s='';for(let i=0;i<cols;i++)for(let j=0;j<rows;j++){s+=`<rect x="${x+i*(w/cols)+3}" y="${y+j*(h/rows)+3}" width="${w/cols-6}" height="${h/rows-7}" fill="${(i*3+j*7)%5<2?'#ffd970':c}" rx="1"/>`}return s};
+  return `<svg viewBox="0 0 400 300" id="simsvg" role="img" aria-label="Escena de calle para simular la visión">
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22325c"/><stop offset=".55" stop-color="#d9805e"/><stop offset="1" stop-color="#f5bf7c"/></linearGradient>
+ <radialGradient id="glow"><stop offset="0" stop-color="#fff8d6"/><stop offset=".3" stop-color="#ffd970" stop-opacity=".85"/><stop offset="1" stop-color="#ffd970" stop-opacity="0"/></radialGradient>
+ <radialGradient id="glowr"><stop offset="0" stop-color="#ffd2c8"/><stop offset=".3" stop-color="#ff5a4a" stop-opacity=".8"/><stop offset="1" stop-color="#ff5a4a" stop-opacity="0"/></radialGradient>
+ <radialGradient id="tun" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="460"><stop id="t1" offset=".5" stop-color="#05070c" stop-opacity="0"/><stop id="t2" offset=".6" stop-color="#05070c" stop-opacity=".97"/></radialGradient>
+ <filter id="fFar" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur id="bFar" stdDeviation="0"/></filter>
+ <filter id="fNear" x="-10%" y="-10%" width="120%" height="120%"><feGaussianBlur id="bNear" stdDeviation="0"/></filter>
+ <filter id="fAll" x="0" y="0" width="100%" height="100%" color-interpolation-filters="linearRGB"><feColorMatrix id="cmx" type="matrix" values="${ID.join(' ')}"/><feGaussianBlur id="bAll" stdDeviation="0" edgeMode="duplicate"/></filter>
+ <filter id="fBlob" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>
+ <clipPath id="clipS"><rect width="400" height="300"/></clipPath>
+</defs>
+<g clip-path="url(#clipS)">
+<g filter="url(#fAll)">
+ <g filter="url(#fFar)">
+  <g id="scene">
+   <rect width="400" height="300" fill="url(#sky)"/>
+   <rect x="0" y="66" width="112" height="176" fill="#3a4b76"/>${win(4,112,104,118,4,4,'#2a375a')}
+   <rect x="10" y="78" width="92" height="26" rx="3" fill="#178a4c"/><rect x="16" y="84" width="14" height="14" fill="#fff"/><path d="M23 86v10M18 91h10" stroke="#178a4c" stroke-width="4"/><text x="66" y="96" font-size="12.5" font-weight="800" fill="#fff" text-anchor="middle" font-family="Arial,sans-serif">FARMACIA</text>
+   <rect x="112" y="104" width="78" height="138" fill="#5b4a6f"/>${win(116,112,70,110,3,4,'#43365a')}
+   <rect x="290" y="44" width="110" height="198" fill="#2e3c62"/>${win(294,168,102,64,4,2,'#222d4b')}
+   <rect x="303" y="58" width="78" height="100" rx="2" fill="#fff"/>
+   <g font-family="Arial,sans-serif" font-weight="700" fill="#111" text-anchor="middle"><text x="342" y="88" font-size="26">E</text><text x="342" y="108" font-size="14">F P</text><text x="342" y="124" font-size="10">T O Z</text><text x="342" y="137" font-size="7.5">L P E D</text><text x="342" y="147" font-size="5.5">P E C F D</text><text x="342" y="154" font-size="4">E D F C Z P</text></g>
+   <rect x="0" y="232" width="400" height="12" fill="#8b8896"/><rect x="0" y="244" width="400" height="56" fill="#3a3a46"/>
+   <g fill="#e9e6d8">${[10,70,130,190,250,310,370].map(x=>`<rect x="${x}" y="270" width="30" height="4"/>`).join('')}</g>
+   <path d="M200 232V104q0-8 10-8h8" stroke="#2b2b33" stroke-width="4" fill="none"/><circle cx="220" cy="98" r="5" fill="#fff6c8"/><circle cx="220" cy="98" r="18" fill="url(#glow)"/>
+   <path d="M282 232V120q0-8-10-8h-6" stroke="#2b2b33" stroke-width="4" fill="none"/><circle cx="264" cy="114" r="5" fill="#fff6c8"/><circle cx="264" cy="114" r="18" fill="url(#glow)"/>
+   <rect x="236" y="150" width="16" height="44" rx="3" fill="#1d1d22"/><rect x="242" y="194" width="4" height="38" fill="#1d1d22"/>
+   <circle cx="244" cy="160" r="5" fill="#ff3b2f"/><circle cx="244" cy="172" r="5" fill="#5a4a1a"/><circle cx="244" cy="184" r="5" fill="#1e4a2a"/><circle cx="244" cy="160" r="12" fill="url(#glowr)"/>
+   <rect x="118" y="206" width="104" height="26" fill="#8a5a33"/><rect x="114" y="200" width="112" height="8" rx="2" fill="#a86c3c"/>
+   <rect x="114" y="168" width="112" height="10" rx="2" fill="#d23b3b"/><path d="M118 168l8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 8-10 8 10 6-8" fill="#f4f1ea"/>
+   <g>${[0,1,2,3,4].map(i=>`<circle cx="${124+i*9}" cy="${195-(i%2)*3}" r="5.5" fill="#d42c2c"/>`).join('')}${[0,1,2,3].map(i=>`<circle cx="${174+i*9}" cy="${195-(i%2)*3}" r="5" fill="#5f9e2f"/>`).join('')}${[0,1].map(i=>`<circle cx="${210+i*8}" cy="${194}" r="5" fill="#f28c1e"/>`).join('')}</g>
+  </g>
+  <image id="photo" x="0" y="0" width="400" height="300" preserveAspectRatio="xMidYMid slice" style="display:none"/>
+ </g>
+ <g id="glare" opacity="0" style="mix-blend-mode:screen"><circle cx="220" cy="98" r="60" fill="url(#glow)"/><circle cx="264" cy="114" r="60" fill="url(#glow)"/><circle cx="244" cy="160" r="40" fill="url(#glowr)"/></g>
+ <g filter="url(#fNear)" id="near">
+  <g transform="rotate(-9 330 260)">
+   <rect x="284" y="160" width="104" height="176" rx="14" fill="#15151a"/><rect x="290" y="172" width="92" height="160" rx="5" fill="#f6f7fb"/>
+   <rect x="296" y="182" width="66" height="30" rx="8" fill="#e4e8f0"/><text x="301" y="194" font-size="7" fill="#222" font-family="Arial,sans-serif">Ma, ya salí de</text><text x="301" y="205" font-size="7" fill="#222" font-family="Arial,sans-serif">clase. Llego a las 6</text>
+   <rect x="310" y="218" width="66" height="30" rx="8" fill="#cfe0ff"/><text x="315" y="230" font-size="7" fill="#1b2a55" font-family="Arial,sans-serif">Bueno mija, te</text><text x="315" y="241" font-size="7" fill="#1b2a55" font-family="Arial,sans-serif">guardo almuerzo</text>
+   <text x="296" y="262" font-size="5" fill="#666" font-family="Arial,sans-serif">Visto 5:42 p. m.</text>
+  </g>
+  <path d="M262 300c4-26 14-44 30-58 8-7 17-4 18 6l2 20c8-10 20-10 24 0l8 32z" fill="#e7b48a"/>
+ </g>
+</g>
+<rect id="haze" width="400" height="300" fill="#f1e6c8" opacity="0" pointer-events="none"/>
+<g id="gz" transform="translate(200 150)" pointer-events="none">
+ <g id="rp" opacity="0"><g filter="url(#fBlob)" fill="#140808"><circle cx="-34" cy="-8" r="18"/><circle cx="26" cy="22" r="13"/><circle cx="-4" cy="40" r="10"/><circle cx="44" cy="-30" r="15"/><circle cx="-62" cy="34" r="11"/><circle cx="12" cy="-48" r="8"/><circle cx="70" cy="18" r="9"/></g><g fill="#3a0d0d" opacity=".55"><circle cx="-14" cy="20" r="3"/><circle cx="36" cy="2" r="2.5"/><circle cx="-48" cy="-30" r="3"/></g></g>
+ <circle id="tunc" r="460" fill="url(#tun)" opacity="0"/>
+</g>
+</g>
+</svg>`;
+}
+R.sim=()=>{
+  let cond='normal',sev=.6,glasses=false,dt='deutan',photo=null;let gx=200,gy=150;
+  show('Ponte en sus ojos',`
+  <div class="card" style="padding:8px"><div class="simwrap" id="sw">${sceneSvg()}</div><p class="small mute" id="lensl" style="margin:8px 6px 0;min-height:21px"></p></div>
+  <div class="chips" id="chips">${CONDS.map(c=>`<button data-c="${c.id}" class="${c.id==='normal'?'on':''}">${c.n}</button>`).join('')}</div>
+  <div class="card">
+   <div id="dts" style="display:none;margin-bottom:10px"><div class="seg"><button data-d="protan">Sin rojo</button><button data-d="deutan" class="on">Sin verde</button><button data-d="tritan">Sin azul</button></div></div>
+   <label class="f" for="sev" style="margin-top:0">Qué tan grave: <span id="sevv"></span></label><input type="range" id="sev" min="0.1" max="1" step="0.05" value="${sev}">
+   <button class="btn" id="gl">🕶️ Ponerle gafas</button>
+  </div>
+  <div class="card" id="info"></div>
+  <div class="card"><h3>Usa tu propia foto</h3><p class="small mute">Toma una foto de tu salón o de la calle y mírala con cada condición.</p><input type="file" id="ph" accept="image/*" style="font:15px Figtree,sans-serif;max-width:100%"><button class="btn ghost" id="phx" style="display:none">Volver a la escena de la calle</button></div>
+  <p class="disc">Simulación educativa aproximada. Cada persona vive estas condiciones de forma distinta.</p>`,()=>{
+    const svg=$('#simsvg'),q=id=>svg.querySelector('#'+id);
+    const sevL=()=>sev<.4?'leve':sev<.75?'moderada':'severa';
+    function apply(){
+      const C=CONDS.find(c=>c.id===cond);const s=sev;const fixed=glasses&&C.ref;
+      let far=0,near=0,all='0',haze=0,glare=0,tun=0,rp=0,cm=ID;
+      if(!fixed){
+        if(cond==='miopia')far=7*s;
+        if(cond==='hiper'){near=5.5*s;far=1.4*s}
+        if(cond==='presbicia')near=6*s;
+        if(cond==='astig')all=`${5.5*s} ${0.35*s}`;
+        if(cond==='cataratas'){all=String(1.8*s);haze=.42*s;glare=Math.min(1,1.2*s);cm=lerpM(ID,CATM,s)}
+        if(cond==='glaucoma')tun=s;
+        if(cond==='retino'){rp=Math.min(1,.4+.6*s);all=String(.5*s)}
+        if(cond==='dalton')cm=lerpM(ID,DM[dt],Math.min(1,s*1.25));
+      }
+      if(photo){far=Math.max(far,near)}
+      q('bFar').setAttribute('stdDeviation',far);q('bNear').setAttribute('stdDeviation',near);q('bAll').setAttribute('stdDeviation',all);
+      q('cmx').setAttribute('values',cm.join(' '));q('haze').setAttribute('opacity',haze);q('glare').setAttribute('opacity',glare);
+      q('rp').setAttribute('opacity',rp);q('tunc').setAttribute('opacity',tun?1:0);
+      const clear=(1-tun)*230+28;q('t1').setAttribute('offset',clear/460);q('t2').setAttribute('offset',Math.min(1,(clear+55)/460));
+      q('gz').setAttribute('transform',`translate(${gx} ${gy})`);
+      $('#sevv').textContent=sevL();
+      $('#dts').style.display=cond==='dalton'?'block':'none';
+      const g=$('#gl');g.style.display=cond==='normal'?'none':'block';
+      g.textContent=glasses?'Quitarle las gafas':'🕶️ Ponerle gafas';g.className='btn'+(glasses?' ghost':'');
+      let ll='';if(cond!=='normal'){if(C.ref)ll=glasses?`✓ Corregido con lente de ${C.lens(s)}`:`Sin corrección · necesitaría ${C.lens(s)}`;else if(glasses)ll='✗ Las gafas no corrigen esto: el problema no es de enfoque.'}
+      $('#lensl').innerHTML=ll;$('#lensl').style.color=glasses&&!C.ref?'var(--r)':'';
+      $('#info').innerHTML=`<h3>${C.n}${cond!=='normal'?` <span class="chip">${C.ref?'Defecto de refracción':'No es de enfoque'}</span>`:''}</h3><p class="mute" style="font-weight:600">${C.q}</p>${cond!=='normal'?`<div class="kv" style="display:block"><b>Causa</b><br>${C.cause}</div><div class="kv" style="display:block"><b>Física</b><br>${C.phys}</div><div class="kv" style="display:block"><b>Corrección</b><br>${C.fix}</div>`:`<p>${C.cause}</p><p class="small mute">${C.phys}</p>`}`;
+      $$('#chips button').forEach(b=>b.classList.toggle('on',b.dataset.c===cond));
+    }
+    $$('#chips button').forEach(b=>b.onclick=()=>{cond=b.dataset.c;glasses=false;apply()});
+    $$('#dts button').forEach(b=>b.onclick=()=>{dt=b.dataset.d;$$('#dts button').forEach(x=>x.classList.toggle('on',x===b));apply()});
+    $('#sev').oninput=e=>{sev=+e.target.value;apply()};
+    $('#gl').onclick=()=>{glasses=!glasses;apply()};
+    const mv=e=>{const r=svg.getBoundingClientRect();gx=clamp((e.clientX-r.left)/r.width*400,0,400);gy=clamp((e.clientY-r.top)/r.height*300,0,300);q('gz').setAttribute('transform',`translate(${gx} ${gy})`)};
+    svg.addEventListener('pointermove',mv);svg.addEventListener('pointerdown',mv);
+    $('#ph').onchange=e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(photo)URL.revokeObjectURL(photo);photo=URL.createObjectURL(f);const im=q('photo');im.setAttribute('href',photo);im.style.display='';q('scene').style.display='none';q('near').style.display='none';$('#phx').style.display='block';apply()};
+    $('#phx').onclick=()=>{if(photo)URL.revokeObjectURL(photo);photo=null;q('photo').style.display='none';q('scene').style.display='';q('near').style.display='';$('#phx').style.display='none';$('#ph').value='';apply()};
+    onLeave(()=>{if(photo)URL.revokeObjectURL(photo)});
+    apply();
+  });
+};
+
+/* ================= OPTÓMETRA POR UN DÍA ================= */
+const CHART=`<svg viewBox="0 0 200 120"><rect width="200" height="120" fill="#fff"/><g font-family="Arial,sans-serif" font-weight="700" fill="#111" text-anchor="middle"><text x="100" y="34" font-size="30">E</text><text x="100" y="58" font-size="17">F P</text><text x="100" y="77" font-size="12">T O Z</text><text x="100" y="93" font-size="9">L P E D</text><text x="100" y="106" font-size="7">P E C F D</text><text x="100" y="116" font-size="5">E D F C Z P</text></g></svg>`;
+const PHONE=`<svg viewBox="0 0 200 120"><rect width="200" height="120" fill="#f6f7fb"/><g font-family="Arial,sans-serif"><rect x="10" y="10" width="140" height="34" rx="9" fill="#e4e8f0"/><text x="18" y="24" font-size="8.5" fill="#222">Papá, ¿ya viste la foto</text><text x="18" y="37" font-size="8.5" fill="#222">del grado de Camila?</text><rect x="52" y="52" width="138" height="34" rx="9" fill="#cfe0ff"/><text x="60" y="66" font-size="8.5" fill="#1b2a55">No veo nada mija, tengo</text><text x="60" y="79" font-size="8.5" fill="#1b2a55">que alejar el celular jaja</text><text x="10" y="104" font-size="6.5" fill="#777">Escribiendo… · 6:15 p. m.</text></g></svg>`;
+R.opto=()=>{
+  const COL=['#1d4ed8','#c2410c','#15803d','#7c3aed','#be185d'];
+  const step=v=>Math.round(v*4)/4;
+  const pool=shuffle([
+    ()=>({name:'Valentina',age:19,story:'Estudiante de enfermería. Desde el fondo del salón no alcanza a leer el tablero.',type:'miopia',rx:-step(1+Math.random()*2)}),
+    ()=>({name:'Andrés',age:24,story:'Ve borroso de lejos desde niño y hoy se le quebraron las gafas.',type:'miopia',rx:-step(3.5+Math.random()*2.5)}),
+    ()=>({name:'Sofía',age:9,story:'Le duele la cabeza haciendo tareas y se le cansan los ojos al leer.',type:'hiper',rx:step(1.25+Math.random()*2)}),
+    ()=>({name:'Don Jorge',age:54,story:'Ve perfecto de lejos, pero tiene que estirar el brazo para leer el celular.',type:'presbicia',rx:step(1.25+Math.random()*1.25),near:1}),
+    ()=>({name:'Doña Rosa',age:73,story:'Lo ve todo opaco, como por un vidrio empañado, y de noche las luces la encandilan.',type:'cataratas'})
+  ]).map(f=>f());
+  let i=0,score=0,lens=0,typeOk=false;
+  const NEED={miopia:'div',hiper:'conv',presbicia:'conv',cataratas:'ref'};
+  const viewFor=(p,blur)=>`<div class="vw" style="filter:${p.type==='cataratas'?'blur(2.2px) sepia(.55) contrast(.55) brightness(1.08)':`blur(${blur.toFixed(2)}px)`}">${p.near?PHONE:CHART}</div>`;
+  function head(p){return `<div class="pt"><div class="ava" style="background:${COL[i]}">${p.name.replace('Don ','').replace('Doña ','')[0]}</div><div><h3 style="margin:0">${p.name}, ${p.age} años</h3><p class="small mute" style="margin:0">Paciente ${i+1} de 5 · ${score} puntos</p></div></div><p style="margin-top:10px">${p.story}</p>`}
+  function patient(){
+    const p=pool[i];lens=0;typeOk=false;
+    show('Optómetra por un día',`<div class="card">${head(p)}<p class="small mute" style="margin:0 0 6px">Así ve ${p.near?'su celular':'la cartilla'}:</p>${viewFor(p,2.1*Math.abs(p.rx||0))}</div>
+    <div class="card"><h3>¿Qué le recetas?</h3>
+    <button class="btn ghost" data-a="div">Lente divergente (−)</button><button class="btn ghost" data-a="conv">Lente convergente (+)</button><button class="btn ghost" data-a="ref">Ninguna lente sirve: remitir al oftalmólogo</button><div id="fb"></div></div>`,()=>{
+      $$('[data-a]').forEach(b=>b.onclick=()=>{
+        const ok=b.dataset.a===NEED[p.type];typeOk=ok;if(ok)score+=40;$$('[data-a]').forEach(x=>x.disabled=true);
+        const why={miopia:'Tiene miopía: su ojo junta la luz <b>demasiado</b> y la imagen se forma antes de la retina. Una lente divergente separa un poco los rayos para que la imagen llegue justo a la retina.',hiper:'Tiene hipermetropía: a su ojo le <b>falta</b> juntar la luz y la imagen tiende a formarse detrás de la retina. Una lente convergente le ayuda a juntarla.',presbicia:'Tiene presbicia: su cristalino ya no se pone redondo para enfocar de cerca. Una lente convergente le ayuda a juntar la luz para leer.',cataratas:'Tiene cataratas: el cristalino se volvió opaco y la luz no pasa bien. No es un problema de enfoque, así que ninguna gafa sirve: necesita cirugía para cambiar el cristalino por un lente artificial.'}[p.type];
+        $('#fb').innerHTML=`<div class="fbk ${ok?'good':'bad'}"><b>${ok?'¡Correcto! +40':'Mmm, no.'}</b> ${why}</div><button class="btn" id="nx">${p.type==='cataratas'?'Siguiente paciente':'Ajustar las dioptrías'}</button>`;
+        $('#nx').onclick=()=>p.type==='cataratas'?nextP():tune();
+      });
+    });
+  }
+  function tune(){
+    const p=pool[i];const div=p.type==='miopia';const lo=div?-8:0,hi=div?0:5;
+    show('Optómetra por un día',`<div class="card">${head(p)}<div id="vv"></div></div>
+    <div class="card"><h3>Ajusta el lente ${div?'divergente':'convergente'}</h3><p class="small mute">Mueve la potencia hasta que ${p.near?'el mensaje':'la cartilla'} se vea totalmente nítido.</p>
+    <div class="lensv" id="lv"></div><p class="small mute" id="ff" style="text-align:center"></p>
+    <input type="range" id="ls" min="${lo}" max="${hi}" step="0.25" value="0">
+    <div class="row"><button class="btn ghost" id="lm">− 0.25</button><button class="btn ghost" id="lp">+ 0.25</button></div>
+    <button class="btn warn" id="rx">Recetar este lente</button></div>`,()=>{
+      const upd=()=>{const res=p.rx-lens;$('#vv').innerHTML=viewFor(p,2.1*Math.abs(res));$('#lv').textContent=fmtD2(lens);$('#ff').innerHTML=lens===0?'Sin lente':`Las dioptrías (D) dicen qué tan fuerte es la lente: más número, más desvía la luz`;$('#ls').value=lens};
+      $('#ls').oninput=e=>{lens=+e.target.value;upd()};
+      $('#lm').onclick=()=>{lens=clamp(lens-.25,lo,hi);upd()};$('#lp').onclick=()=>{lens=clamp(lens+.25,lo,hi);upd()};
+      $('#rx').onclick=()=>{
+        const err=Math.abs(p.rx-lens);const pts=err<.01?60:err<=.25?45:err<=.5?25:0;score+=pts;
+        show('Optómetra por un día',`<div class="card">${head(p)}${viewFor(p,2.1*Math.abs(p.rx-lens))}</div>
+        <div class="card"><div class="fbk ${pts>=45?'good':'bad'}"><b>${pts===60?'¡Perfecto! +60':pts?`Casi: +${pts}`:'Se quedó borroso: +0'}</b><br>Recetaste ${fmtD2(lens)}; necesitaba <b>${fmtD2(p.rx)}</b>.</div>
+        <p class="small" style="margin-top:10px">${p.rx<0?`Una lente divergente de ${fmtD2(p.rx)} separa los rayos lo justo para que la imagen caiga en la retina.`:`Una lente convergente de ${fmtD2(p.rx)} junta los rayos lo justo para que la imagen caiga en la retina.`} El signo − es para lentes divergentes y el + para convergentes.</p>
+        <button class="btn" id="nx">${i<4?'Siguiente paciente':'Ver mi puntaje'}</button></div>`,()=>{$('#nx').onclick=nextP});
+      };
+      upd();
+    });
+  }
+  function nextP(){i++;i<5?patient():final()}
+  function final(){
+    const r=score>=430?['¡Optómetra estrella! 🌟','Diagnosticaste y corregiste como un profesional.']:score>=300?['¡Muy bien!','Ya entiendes cómo funcionan las lentes. Pule la precisión.']:['Sigue practicando','Recuerda: miopía → divergente (−), hipermetropía y presbicia → convergente (+), cataratas → cirugía.'];
+    show('Optómetra por un día',`<div class="card res"><p class="mute" style="margin:0">Tu puntaje</p><div class="big" style="margin:10px 0">${score} / 500</div><h2>${r[0]}</h2><p>${r[1]}</p></div>
+    <div class="card"><h3>Lo que aprendiste</h3><div class="kv"><span>Miopía</span><b>Divergente (−)</b></div><div class="kv"><span>Hipermetropía</span><b>Convergente (+)</b></div><div class="kv"><span>Presbicia</span><b>Convergente (+) para leer</b></div><div class="kv"><span>Cataratas</span><b>Cirugía, no gafas</b></div><p class="small mute" style="margin-top:12px">Las dioptrías dicen qué tan fuerte es una lente: más dioptrías, más desvía la luz.</p></div>
+    <div class="row"><button class="btn ghost" id="ag">Jugar otra vez</button><button class="btn" id="bk">Volver</button></div>`,()=>{$('#ag').onclick=()=>go('opto',null,false);$('#bk').onclick=()=>tab('simular')});
+  }
+  patient();
+};
+
+/* ================= EJERCICIOS ================= */
+const ART={
+  thumb:`<svg class="art" viewBox="0 0 120 120"><circle cx="60" cy="60" r="56" fill="#fff" opacity=".12"/><path d="M48 98V62c0-6 10-6 10 0v-26c0-7 11-7 11 0v30l10-4c6-2 11 3 9 9l-8 27z" fill="#f2c9a0"/><circle cx="63" cy="35" r="4" fill="#f5a524"/></svg>`,
+  far:`<svg class="art" viewBox="0 0 120 120">${mountain()}</svg>`,
+  closed:`<svg class="art" viewBox="0 0 120 120"><path d="M14 58c12 16 28 24 46 24s34-8 46-24" fill="none" stroke="currentColor" stroke-width="7" stroke-linecap="round"/><path d="M30 74l-6 10M60 82v12M90 74l6 10" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>`,
+  squeeze:`<svg class="art" viewBox="0 0 120 120"><path d="M14 62c14 6 30 9 46 9s32-3 46-9" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round"/><path d="M20 46l18 8M100 46l-18 8" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>`,
+  open:`<svg class="art" viewBox="0 0 120 120">${IRIS.replace(/^<svg[^>]*>|<\/svg>$/g,'').replace(/id="ir"/,'id="ir2"').replace('url(#ir)','url(#ir2)')}</svg>`,
+  hands:`<svg class="art" viewBox="0 0 120 120"><path d="M20 96V58c0-5 8-5 8 0V40c0-6 9-6 9 0v-6c0-6 9-6 9 0v8c0-6 9-6 9 0v34l6-8c4-5 11 0 8 5L56 100H28z" fill="#f2c9a0"/><path d="M100 96V58c0-5-8-5-8 0V40c0-6-9-6-9 0v-6c0-6-9-6-9 0v8c0-6-9-6-9 0v34l-6-8c-4-5-11 0-8 5l12 27h28z" fill="#e8b88c"/></svg>`
+};
+function runGuide(steps,{cls='blue',onEnd}={}){
+  let i=0,endAt=0,raf=0,dead=false;
+  const o=overlay(`<div id="gart"></div><div class="gt" id="gt"></div><div class="gs" id="gs"></div><div class="ring" id="ringw">${ringSvg()}<span id="gc"></span></div><div id="breath" class="breath" style="display:none"></div><div class="prog" id="gp"></div><button class="btn ghost" id="gstop" style="margin-top:18px">Terminar</button>`,cls);
+  const q=s=>o.querySelector(s);
+  function stop(fin){if(dead)return;dead=true;cancelAnimationFrame(raf);try{speechSynthesis.cancel()}catch(e){}closeOv();if(fin&&onEnd)onEnd()}
+  onLeave(()=>stop(false));
+  q('#gstop').onclick=()=>stop(false);
+  function step(){
+    if(i>=steps.length){beep(1046,160,2);say('Muy bien. Ejercicio terminado.');doneScreen();return}
+    const s=steps[i];q('#gart').innerHTML=s.art?ART[s.art]:'';q('#gt').textContent=s.t;q('#gs').textContent=s.s||'';
+    q('#gp').textContent=s.p||`Paso ${i+1} de ${steps.length}`;
+    const br=q('#breath');if(s.breath){br.style.display='block';q('#ringw').style.display='none';br.style.transitionDuration=s.secs+'s';requestAnimationFrame(()=>br.style.transform=s.breath==='in'?'scale(1)':'scale(.55)')}else{br.style.display='none';q('#ringw').style.display='block'}
+    if(s.say!==false)say(s.say||s.t);if(s.beep)beep(s.beep,110);
+    endAt=performance.now()+s.secs*1000;
+  }
+  function loop(now){if(dead)return;if(i<steps.length){const s=steps[i];const left=endAt-now;setRing(o,1-left/(s.secs*1000));q('#gc').textContent=Math.max(0,Math.ceil(left/1000));if(left<=0){i++;step()}}raf=requestAnimationFrame(loop)}
+  function doneScreen(){cancelAnimationFrame(raf);q('#gart').innerHTML=ART.open;q('#gt').textContent='¡Listo!';q('#gs').textContent='Tus ojos te lo agradecen. Repite cuando lleves rato en pantalla.';q('#ringw').style.display='none';q('#breath').style.display='none';q('#gp').textContent='';q('#gstop').textContent='Volver';q('#gstop').onclick=()=>stop(true)}
+  step();raf=requestAnimationFrame(loop);
+}
+const STEPS={
+  cerca:()=>{const a=[{t:'Prepárate',s:'Siéntate derecho y relaja los hombros. Pon tu pulgar frente a tu cara.',secs:4,art:'thumb',p:'Preparación'}];for(let k=1;k<=6;k++){a.push({t:'Mira tu pulgar',s:'A unos 20 cm de la nariz. Enfócalo hasta verlo nítido.',secs:8,art:'thumb',beep:700,p:`Ciclo ${k} de 6`,say:k===1?undefined:'Pulgar'},{t:'Ahora mira lejos',s:'Algo a más de 6 metros: una ventana, una pared lejana.',secs:8,art:'far',beep:500,p:`Ciclo ${k} de 6`,say:k===1?undefined:'Lejos'})}return a},
+  parpadeo:()=>{const a=[{t:'Parpadeo consciente',s:'Frente a pantallas parpadeamos mucho menos y el ojo se seca. Vamos a recuperarlo.',secs:5,art:'open',p:'Preparación'}];for(let k=1;k<=6;k++){a.push({t:'Cierra los ojos',s:'Suave, sin apretar.',secs:2,art:'closed',p:`Repetición ${k} de 6`,say:k===1?undefined:'Cierra'},{t:'Aprieta suavecito',s:'Siente cómo se esparce la lágrima.',secs:2,art:'squeeze',p:`Repetición ${k} de 6`,say:k===1?undefined:'Aprieta'},{t:'Abre y relaja',secs:2,art:'open',p:`Repetición ${k} de 6`,say:k===1?undefined:'Abre'})}a.push({t:'Parpadea rápido',s:'Parpadeos ligeros y rápidos, como mariposa.',secs:10,art:'open',p:'Final'});a.push({t:'Cierra y descansa',s:'Ojos cerrados, respira tranquilo.',secs:10,art:'closed',p:'Final'});return a},
+  palming:()=>{const a=[{t:'Frota tus manos',s:'Frótalas rápido para calentarlas.',secs:10,art:'hands',p:'Preparación'},{t:'Cubre tus ojos',s:'Pon las palmas ahuecadas sobre los ojos cerrados, sin presionar. Sigue la voz.',secs:6,art:'hands',p:'Preparación'}];for(let k=1;k<=6;k++){a.push({t:'Inhala',s:'Por la nariz, despacio.',secs:4,breath:'in',p:`Respiración ${k} de 6`},{t:'Exhala',s:'Suelta el aire lento por la boca.',secs:6,breath:'out',p:`Respiración ${k} de 6`})}a.push({t:'Retira las manos despacio',s:'Abre los ojos poco a poco y mira algo lejano.',secs:6,art:'far',p:'Final'});return a}
+};
+const EX={
+  cerca:()=>runGuide(STEPS.cerca()),
+  parpadeo:()=>runGuide(STEPS.parpadeo()),
+  palming:()=>runGuide(STEPS.palming(),{cls:'dark'}),
+  rutina:()=>runGuide([...STEPS.cerca().slice(0,9),...STEPS.parpadeo(),...STEPS.palming()]),
+  seguir:()=>{
+    const pats=[['Horizontal',t=>[Math.sin(t),0]],['Vertical',t=>[0,Math.sin(t)]],['Círculo',t=>[Math.cos(t),Math.sin(t)]],['Infinito',t=>[Math.sin(t),Math.sin(2*t)/2]],['Diagonal',t=>[Math.sin(t),Math.sin(t)]]];
+    const o=overlay(`<div class="gt" id="ti" style="margin-top:0">Sigue el punto</div><div class="gs" style="min-height:0;margin-bottom:14px">Solo con los ojos, sin mover la cabeza</div><div class="tarea" id="ta"><div class="dot" id="dot"></div></div><div class="prog" id="tp"></div><button class="btn ghost" id="ts" style="margin-top:14px">Terminar</button>`,'dark');
+    const ta=o.querySelector('#ta'),dot=o.querySelector('#dot');const per=12000,t0=performance.now();let raf=0,last=-1,dead=false;
+    say('Sigue el punto solo con los ojos, sin mover la cabeza.');
+    const stop=()=>{if(dead)return;dead=true;cancelAnimationFrame(raf);closeOv()};onLeave(stop);o.querySelector('#ts').onclick=stop;
+    function loop(now){if(dead)return;const el=now-t0;const k=Math.floor(el/per);if(k>=pats.length){beep(1046,160,2);say('Muy bien, terminado.');stop();return}
+      if(k!==last){last=k;o.querySelector('#ti').textContent=pats[k][0];o.querySelector('#tp').textContent=`Patrón ${k+1} de ${pats.length}`;beep(660,90)}
+      const [x,y]=pats[k][1]((el%per)/per*Math.PI*2*3);const w=ta.clientWidth/2-26,h=ta.clientHeight/2-26;dot.style.transform=`translate(${x*w}px,${y*h}px)`;raf=requestAnimationFrame(loop)}
+    raf=requestAnimationFrame(loop);
+  }
+};
+
+/* ================= FÍSICA: POR QUÉ VISIONLAB ================= */
+const EYEM={
+ normal:{n:'Normal',que:'La córnea y el cristalino juntan la luz justo sobre la retina: ves nítido de lejos y de cerca.',fix:''},
+ miopia:{n:'Miopía',que:'El ojo es muy largo o la córnea muy curva: la luz se junta <b>antes</b> de la retina. De lejos se ve borroso.',fix:'<b>Lente divergente</b> (cóncava): separa un poco los rayos para que la imagen llegue justo a la retina.'},
+ hiper:{n:'Hipermetropía',que:'El ojo es muy corto o la córnea muy plana: la luz se juntaría <b>detrás</b> de la retina. Cuesta enfocar de cerca y da dolor de cabeza.',fix:'<b>Lente convergente</b> (convexa): ayuda a juntar la luz para que caiga en la retina.'},
+ astig:{n:'Astigmatismo',que:'La córnea tiene forma de <b>óvalo</b>: desvía la luz distinto en cada dirección y no se junta en un solo punto. Todo se ve un poco estirado.',fix:'<b>Lente cilíndrica o tórica</b>: corrige solo la dirección que falla, y toda la luz se junta en la retina.'},
+ presbicia:{n:'Presbicia',que:'Con la edad el cristalino se <b>endurece</b> y ya no se pone redondo para ver de cerca: la imagen de lo cercano cae detrás de la retina.',fix:'<b>Lentes de lectura</b>, bifocales o progresivos (convergentes): juntan la luz que el cristalino ya no puede juntar.'}
+};
+function eyeDiagram(mode,fix){
+  const L=150,RET=262,CY=85;let rays='';
+  const hit=(y,F)=>y+(CY-y)*(RET-L)/(F-L);
+  const seg=(x1,y1,x2,y2,c='#ffe29a')=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c}" stroke-width="2.2"/>`;
+  let glass='',dots=[];
+  if(mode==='normal'||mode==='miopia'||mode==='hiper'){
+    const F={normal:RET,miopia:226,hiper:302}[mode];const lens=fix&&mode!=='normal';
+    for(const y0 of [60,85,110]){let yL=y0;
+      if(lens){yL=CY+(y0-CY)*(mode==='miopia'?1.16:0.86);rays+=seg(0,y0,52,y0)+seg(52,y0,L,yL)+seg(L,yL,RET,hit(yL,RET))}
+      else rays+=seg(0,y0,L,y0)+seg(L,y0,RET,hit(y0,F))}
+    dots.push(lens?RET:F);
+    if(lens)glass=mode==='miopia'?`<path d="M44 48 Q52 85 44 122 L60 122 Q52 85 60 48 Z" fill="#f5a524" opacity=".9"/>`:`<ellipse cx="52" cy="85" rx="8" ry="36" fill="#f5a524" opacity=".9"/>`;
+  }else if(mode==='astig'){
+    const A=fix?RET:234,B=fix?RET:296;
+    for(const y0 of [58,112])rays+=seg(fix?0:0,y0,fix?52:L,y0)+(fix?seg(52,y0,L,y0):'')+seg(L,y0,RET,hit(y0,A));
+    for(const y0 of [72,98])rays+=seg(0,y0,fix?52:L,y0,'#7ad7ff')+(fix?seg(52,y0,L,y0,'#7ad7ff'):'')+seg(L,y0,RET,hit(y0,B),'#7ad7ff');
+    dots.push(A,B);
+    if(fix)glass=`<rect x="44" y="48" width="16" height="74" rx="4" fill="#f5a524" opacity=".9"/>`;
+  }else{
+    const sx=16;const F=fix?RET:304;
+    for(const yL of [62,85,108]){
+      if(fix){const yg=CY+(yL-CY)*((70-sx)/(L-sx));rays+=seg(sx,CY,70,yg)+seg(70,yg,L,yg)+seg(L,yg,RET,hit(yg,RET))}
+      else rays+=seg(sx,CY,L,yL)+seg(L,yL,RET,hit(yL,F))}
+    dots.push(F);
+    if(fix)glass=`<ellipse cx="70" cy="85" rx="8" ry="34" fill="#f5a524" opacity=".9"/>`;
+    rays+=`<rect x="4" y="74" width="14" height="22" rx="3" fill="#cfe0ff"/>`;
+  }
+  return `<svg viewBox="0 0 320 175" role="img" aria-label="Diagrama del ojo: ${EYEM[mode].n}${fix?' con gafas':''}"><rect width="320" height="175" fill="#0f1b33" rx="14"/>
+  <circle cx="205" cy="85" r="62" fill="#18294d" stroke="#7aa2ff" stroke-width="2"/>
+  <path d="M${RET-2} 41 A62 62 0 0 1 ${RET-2} 129" fill="none" stroke="#ff7b7b" stroke-width="5"/>
+  <path d="M146 45 Q132 85 146 125" fill="none" stroke="#9fb0c9" stroke-width="2"/>
+  <ellipse cx="${L}" cy="85" rx="9" ry="26" fill="#cfe0ff" opacity=".85"/>
+  ${glass}<g>${rays}</g>
+  ${dots.map(d=>`<circle cx="${Math.min(d,312)}" cy="85" r="4.5" fill="#f5a524" stroke="#fff"/>`).join('')}
+  <text x="${L}" y="160" fill="#cfe0ff" font-size="11" text-anchor="middle" font-family="Figtree,sans-serif">cristalino</text>
+  <text x="${RET-4}" y="160" fill="#ff9b9b" font-size="11" text-anchor="middle" font-family="Figtree,sans-serif">retina</text>
+  ${glass?`<text x="${mode==='presbicia'?70:52}" y="160" fill="#f5c451" font-size="11" text-anchor="middle" font-family="Figtree,sans-serif">gafa</text>`:''}
+  ${mode==='presbicia'?`<text x="3" y="112" fill="#cfe0ff" font-size="10" text-anchor="start" font-family="Figtree,sans-serif">celular</text>`:''}</svg>`;
+}
+R.fisica=()=>{
+  let mode='normal',fix=false;
+  const SECS=[['f-problema','El problema'],['f-pregunta','La pregunta'],['f-solucion','La solución'],['f-luz','La luz'],['f-lentes','Las lentes'],['f-unen','Cómo se unen'],['f-ojo','El ojo'],['f-app','La app y la física'],['f-fuentes','Fuentes']];
+  const people=Array.from({length:10},(_,i)=>`<svg viewBox="0 0 24 40" class="pp ${i<5?'on':''}"><circle cx="12" cy="8" r="6.5"/><path d="M3 40V24a9 9 0 0 1 18 0v16z"/></svg>`).join('');
+  show('Por qué VisionLab',`
+  <div class="chips" id="toc">${SECS.map(([id,n])=>`<button data-s="${id}">${n}</button>`).join('')}</div>
+
+  <div class="card fsec hero" id="f-problema" style="display:block">
+   <p class="kick">El problema</p>
+   <h2>Pasamos el día frente a pantallas, y los ojos lo sienten</h2>
+   <p style="opacity:.9">Estudiamos, trabajamos y descansamos mirando el celular o el computador. Eso cansa la vista y casi nunca nos la revisamos.</p>
+  </div>
+  <div class="card fsec">
+   <div class="pict">${people}</div>
+   <p class="stat">1 de cada 2</p>
+   <p>usuarios de computador tiene <b>fatiga visual digital</b>: la cifra es del 50% o más.</p>
+   <div class="chips" style="margin-top:12px;pointer-events:none"><button>Ojos secos</button><button>Visión borrosa</button><button>Ardor</button><button>Dolor de cabeza</button><button>Dolor de cuello</button></div>
+  </div>
+  <div class="card fsec">
+   <h3>Frente a una pantalla parpadeamos menos</h3>
+   <p class="mute small">Parpadeos por minuto, aproximado</p>
+   <div class="hbar"><span>Mirando normal</span><div class="hb"><i style="width:100%"></i></div><b>~15</b></div>
+   <div class="hbar"><span>Frente a una pantalla</span><div class="hb"><i style="width:50%;background:var(--acc)"></i><i class="rng" style="left:50%;width:17%"></i></div><b>7 a 10</b></div>
+   <p class="small" style="margin-top:10px">Parpadeamos entre un tercio y la mitad menos. Sin parpadear, la lágrima se evapora y el ojo se seca.</p>
+  </div>
+  <div class="card fsec">
+   <h3>Y no nos revisamos la vista</h3>
+   <p>Muchas personas tienen miopía, hipermetropía o astigmatismo durante años sin saberlo, porque solo van al optómetra cuando ya ven muy mal.</p>
+   <p class="mute small" style="margin:0">Fuentes: Sheppard y Wolffsohn (2018); Academia Americana de Oftalmología.</p>
+  </div>
+
+  <div class="card fsec qcard" id="f-pregunta">
+   <p class="kick">Nuestra pregunta</p>
+   <h2>¿Cómo podemos usar lo que sabemos de la luz y las lentes para crear una app de celular que ayude a revisar la vista y a cuidar los ojos de las pantallas?</h2>
+   <div class="chips" style="pointer-events:none;margin-top:12px"><button>Para: estudiantes universitarios</button><button>Con: un celular</button><button>Resultados orientativos</button></div>
+  </div>
+
+  <div class="card fsec" id="f-solucion">
+   <p class="kick">La solución</p>
+   <h2>VisionLab: revisa, entiende y cuida tu vista</h2>
+   <div class="kv"><span><b>Revisar</b><br><span class="mute small">7 pruebas convertidas en juegos</span></span><b>🔍</b></div>
+   <div class="kv"><span><b>Simular</b><br><span class="mute small">Mira cómo ve alguien con miopía, cataratas o glaucoma, y sé optómetra por un día</span></span><b>🕶️</b></div>
+   <div class="kv"><span><b>Descansar</b><br><span class="mute small">Recordatorio 20-20-20 y ejercicios guiados con voz</span></span><b>😌</b></div>
+  </div>
+  <div class="card fsec warnbox">
+   <h3>VisionLab no diagnostica: avisa</h3>
+   <p>No reemplaza al optómetra. Funciona como una alarma: si algo sale raro, te dice que vayas.</p>
+   <div class="kv"><span>${sem('g')}</span><b class="small" style="white-space:normal;text-align:right">Todo dentro de lo esperado</b></div>
+   <div class="kv"><span>${sem('y')}</span><b class="small" style="white-space:normal;text-align:right">Algo vale la pena revisarlo</b></div>
+   <div class="kv"><span>${sem('r')}</span><b class="small" style="white-space:normal;text-align:right">Pide una cita con optometría</b></div>
+  </div>
+  <div class="grid2">
+   <div class="card"><h3>Accesible</h3><p class="small mute">Solo necesitas un celular. Es gratis y no se instala.</p></div>
+   <div class="card"><h3>Educa</h3><p class="small mute">No solo dice que ves mal: muestra por qué, con física.</p></div>
+   <div class="card"><h3>Previene</h3><p class="small mute">Ataca la fatiga visual de todos los días.</p></div>
+   <div class="card"><h3>Avisa</h3><p class="small mute">Te dice cuándo ir al optómetra, a tiempo.</p></div>
+  </div>
+
+  <div class="card fsec" id="f-luz">
+   <p class="kick">Concepto 1</p>
+   <h2>La luz: una onda que viaja en línea recta</h2>
+   <p>La luz es una <b>onda electromagnética</b>: viaja a <b>300.000 km por segundo</b>, incluso por el espacio vacío. Nada es más rápido.</p>
+   <div class="spec"></div><div class="row" style="justify-content:space-between"><span class="small mute">violeta</span><span class="small mute">rojo</span></div>
+   <p class="small" style="margin-top:8px">Cada color es una onda distinta. En la retina hay células que detectan el rojo, el verde y el azul: así vemos los colores.</p>
+   <h3 style="margin-top:16px">Cuando choca con algo, la luz puede…</h3>
+   <div class="kv"><span><b>Rebotar</b> (reflexión)</span><span class="mute">como en un espejo</span></div>
+   <div class="kv"><span><b>Ser absorbida</b></span><span class="mute">como en lo oscuro</span></div>
+   <div class="kv" style="color:var(--pri)"><span><b>Atravesar y desviarse</b> (refracción)</span><b>¡como en el ojo!</b></div>
+  </div>
+
+  <div class="card fsec" id="f-lentes">
+   <p class="kick">Concepto 2</p>
+   <h2>Las lentes juntan o separan la luz</h2>
+   <div class="grid2" style="margin:10px 0 6px">
+    <div><svg viewBox="0 0 200 90" style="width:100%"><g stroke="#f5a524" stroke-width="3"><line x1="0" y1="20" x2="90" y2="20"/><line x1="0" y1="45" x2="90" y2="45"/><line x1="0" y1="70" x2="90" y2="70"/><line x1="90" y1="20" x2="170" y2="45"/><line x1="90" y1="45" x2="170" y2="45"/><line x1="90" y1="70" x2="170" y2="45"/></g><ellipse cx="90" cy="45" rx="9" ry="40" fill="#9ec5ff" stroke="#1d4ed8" stroke-width="2"/><circle cx="170" cy="45" r="5" fill="#1d4ed8"/></svg><h3>Convergente</h3><p class="small mute">Más gruesa en el centro. <b>Junta</b> los rayos.</p></div>
+    <div><svg viewBox="0 0 200 90" style="width:100%"><g stroke="#f5a524" stroke-width="3"><line x1="0" y1="20" x2="90" y2="20"/><line x1="0" y1="45" x2="90" y2="45"/><line x1="0" y1="70" x2="90" y2="70"/><line x1="90" y1="20" x2="200" y2="0"/><line x1="90" y1="45" x2="200" y2="45"/><line x1="90" y1="70" x2="200" y2="90"/></g><path d="M82 5 Q94 45 82 85 L98 85 Q86 45 98 5z" fill="#9ec5ff" stroke="#1d4ed8" stroke-width="2"/></svg><h3>Divergente</h3><p class="small mute">Más delgada en el centro. <b>Separa</b> los rayos.</p></div>
+   </div>
+   <h3 style="margin-top:10px">El ojo funciona como una cámara</h3>
+   <div class="kv"><span class="mute">Lente</span><b>Córnea y cristalino</b></div>
+   <div class="kv"><span class="mute">Sensor</span><b>Retina</b></div>
+   <div class="kv"><span class="mute">Regula la luz</span><b>Iris y pupila</b></div>
+   <div class="kv"><span class="mute">Enfoque</span><b>Músculo que redondea el cristalino</b></div>
+   <div class="kv"><span class="mute">Procesador</span><b>Cerebro</b></div>
+   <p class="small" style="margin-top:8px">El ojo es un sistema <b>convergente</b>: forma en la retina una imagen <b>real, invertida y más pequeña</b>. El cerebro la "voltea".</p>
+  </div>
+
+  <div class="card fsec" id="f-unen">
+   <p class="kick">Cómo se unen</p>
+   <h2>La luz y las lentes trabajan juntas para que veamos</h2>
+   ${[['Luz','La luz sale del objeto en línea recta.'],['Luz','Atraviesa la córnea y se desvía (refracción).'],['Lentes','La córnea y el cristalino la juntan, como una lente convergente.'],['Lentes','Se forma la imagen en la retina, invertida y pequeña.'],['Luz','La retina detecta los colores y el brillo, y el cerebro arma la imagen.']].map(([t,x],i)=>`<div class="step"><span class="num">${i+1}</span><span style="flex:1">${x}</span><span class="tg ${t==='Luz'?'w':''}">${t}</span></div>`).join('')}
+   <p class="keyline">Las <b>lentes</b> deciden <b>dónde</b> se forma la imagen. La <b>luz</b> decide <b>qué</b> vemos: colores y brillo.</p>
+  </div>
+
+  <div class="card fsec" id="f-ojo">
+   <p class="kick">El ojo y sus defectos</p>
+   <h2>Lo que sí se arregla con gafas</h2>
+   <div class="eyefig" id="eye">${eyeDiagram(mode,fix)}</div>
+   <div class="chips" id="mseg" style="margin-top:12px">${Object.entries(EYEM).map(([k,v])=>`<button data-m="${k}" class="${k===mode?'on':''}">${v.n}</button>`).join('')}</div>
+   <label class="toggle" id="fixw" style="margin-top:4px"><span><b>Ponerle gafas</b></span><input type="checkbox" id="fix"></label>
+   <div id="etxt" style="margin-top:10px"></div>
+  </div>
+  <div class="card fsec warnbox item" data-go="sim"><div class="ico">${ICO.sim}</div><div class="grow"><h3>¿Y las que no se arreglan con gafas?</h3><p>Cataratas, glaucoma y retinopatía no son problemas de enfoque. Míralas en el simulador.</p></div></div>
+
+  <div class="card fsec" id="f-app">
+   <p class="kick">La app y la física</p>
+   <h2>Cada parte de VisionLab usa la luz o las lentes</h2>
+   ${[['Juego de la E','Si las lentes del ojo no juntan bien la luz en la retina, las letras pequeñas se ven borrosas.','Lentes'],
+      ['Punto próximo','Para ver de cerca el cristalino se pone más redondo; con la edad se endurece.','Lentes'],
+      ['Reloj del astigmatismo','La córnea con forma de óvalo desvía la luz distinto en cada dirección.','Luz'],
+      ['Detective de colores','Cada color es una onda distinta; si fallan las células de un color, se confunden.','Luz'],
+      ['Letras fantasma','Mide cuánta luz necesitas para distinguir una letra del fondo.','Luz'],
+      ['Campo visual','La luz llega a toda la retina, pero si el nervio está dañado (glaucoma) la señal de los bordes no llega al cerebro.','Luz'],
+      ['Ponte en sus ojos','Muestra qué pasa cuando la luz no se junta en la retina o cuando el cristalino ya no deja pasar bien la luz.','Ambos'],
+      ['Optómetra por un día','Escoges si el paciente necesita una lente convergente o divergente.','Lentes'],
+      ['Regla 20-20-20','Mirar lejos deja descansar el músculo que redondea el cristalino.','Lentes']].map(([a,b,c])=>`<div class="arow"><div><b>${a}</b><p class="small mute" style="margin:2px 0 0">${b}</p></div><span class="tg ${c==='Luz'?'w':''}">${c}</span></div>`).join('')}
+  </div>
+
+  <div class="card fsec" id="f-fuentes">
+   <p class="kick">Fuentes</p>
+   <p class="small">Sheppard, A. L. y Wolffsohn, J. S. (2018). Digital eye strain: prevalence, measurement and amelioration. <i>BMJ Open Ophthalmology</i>, 3(1). <a href="https://doi.org/10.1136/bmjophth-2018-000146" target="_blank" rel="noopener">doi.org/10.1136/bmjophth-2018-000146</a></p>
+   <p class="small">Bastawrous, A. et al. (2015). Development and validation of a smartphone-based visual acuity test (Peek Acuity). <i>JAMA Ophthalmology</i>, 133(8), 930–937. <a href="https://doi.org/10.1001/jamaophthalmol.2015.1468" target="_blank" rel="noopener">doi.org/10.1001/jamaophthalmol.2015.1468</a></p>
+   <p class="small" style="margin:0">American Academy of Ophthalmology. Tips to avoid dry, strained eyes. <a href="https://aao.org/newsroom/news-releases/detail/protect-your-eyes-from-too-much-screen-time" target="_blank" rel="noopener">aao.org</a></p>
+  </div>
+  <p class="disc">VisionLab es un proyecto educativo de física para ciencias de la salud. No diagnostica: orienta y avisa.</p>`,()=>{
+    const upd=()=>{$('#eye').innerHTML=eyeDiagram(mode,fix);const M=EYEM[mode];
+      $('#fixw').style.display=mode==='normal'?'none':'flex';
+      $('#etxt').innerHTML=mode==='normal'?`<p class="small">${M.que}</p>`:`<div class="kv" style="display:block"><b>¿Qué pasa?</b><br><span class="small">${M.que}</span></div><div class="kv" style="display:block"><b>${fix?'✓ Con gafas':'Se corrige con'}</b><br><span class="small">${M.fix}</span></div>`};
+    $$('#mseg button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;fix=false;$('#fix').checked=false;$$('#mseg button').forEach(x=>x.classList.toggle('on',x===b));upd()});
+    $('#fix').onchange=e=>{fix=e.target.checked;upd()};
+    $$('#toc button').forEach(b=>b.onclick=()=>{const el=document.getElementById(b.dataset.s);if(el)el.scrollIntoView({behavior:'smooth',block:'start'})});
+    upd();
+  });
+};
+
+tab('home');
+}
+</script>
+</body>
+</html>
